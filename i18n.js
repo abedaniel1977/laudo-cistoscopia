@@ -744,7 +744,7 @@ pt:{
    "O nome CystoReport e o logotipo pertencem ao desenvolvedor. A biblioteca jsPDF é distribuída sob licença MIT."]},
   "Estes termos podem ser revistos em novas versões do app."],
  contact:"Contato, sugestões e relatos de erros",
- contactTxt:"Envie sugestões e relatos de erros pela página de Issues do projeto no GitHub. Nunca inclua dados de pacientes, nomes ou imagens identificáveis na mensagem.",
+ contactTxt:"Envie sugestões e relatos de erros por e-mail ou pela página de Issues do projeto no GitHub. Nunca inclua dados de pacientes, nomes ou imagens identificáveis na mensagem.",
  contactLink:"Abrir sugestão ou relatar erro",
  emailLbl:"E-mail"
 },
@@ -780,7 +780,7 @@ en:{
    "The CystoReport name and logo belong to the developer. The jsPDF library is distributed under the MIT license."]},
   "These terms may be revised in new versions of the app."],
  contact:"Contact, suggestions and bug reports",
- contactTxt:"Send suggestions and bug reports through the project's Issues page on GitHub. Never include patient data, names or identifiable images in your message.",
+ contactTxt:"Send suggestions and bug reports by email or through the project's Issues page on GitHub. Never include patient data, names or identifiable images in your message.",
  contactLink:"Send a suggestion or report a bug",
  emailLbl:"Email"
 },
@@ -816,7 +816,7 @@ es:{
    "El nombre CystoReport y el logotipo pertenecen al desarrollador. La biblioteca jsPDF se distribuye bajo licencia MIT."]},
   "Estos términos pueden revisarse en nuevas versiones de la app."],
  contact:"Contacto, sugerencias y reporte de errores",
- contactTxt:"Envíe sugerencias y reportes de errores a través de la página de Issues del proyecto en GitHub. Nunca incluya datos de pacientes, nombres ni imágenes identificables en el mensaje.",
+ contactTxt:"Envíe sugerencias y reportes de errores por correo electrónico o a través de la página de Issues del proyecto en GitHub. Nunca incluya datos de pacientes, nombres ni imágenes identificables en el mensaje.",
  contactLink:"Enviar sugerencia o reportar error",
  emailLbl:"Correo electrónico"
 }};

@@ -504,7 +504,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
 const APP_VERSION="1.5.0";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
-const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="";
+const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
 function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
  if(!r.mode)r.mode=r.d.rtu==="Sim"?"rtu":(r.d.hist_tu==="Sim"&&Array.isArray(r.d.indicacao)&&r.d.indicacao.includes("Seguimento de tumor vesical")?"vig":"diag");
  if(!r.status)r.status="rascunho";if(!r.photoLayout)r.photoLayout=2;
