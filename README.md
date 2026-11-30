@@ -1,27 +1,48 @@
-# Laudo de Cistoscopia
+# CystoReport · Laudo de cistoscopia
 
-Aplicativo web para preencher laudos de cistoscopia no celular ou no computador.
+Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no computador.
 
 ## Recursos
 
-- Ficha estruturada: identificação, indicação, procedimento, uretra, próstata e colo vesical, bexiga, lesões vesicais (com mapa da bexiga), meatos ureterais, conclusão e conduta.
-- Botão "Preencher como exame normal" e sugestão automática de conclusão a partir dos achados alterados.
-- Foto da ficha preenchida à mão: tirar foto pela câmera do celular ou escolher da galeria. As fotos saem anexadas no final do PDF.
-- Gerar PDF, imprimir ou copiar o texto do laudo para o prontuário.
-- Funciona sem internet depois do primeiro acesso e pode ser instalado na tela inicial do celular (PWA).
+- Tela inicial com três modalidades: **Cistoscopia diagnóstica**, **Vigilância oncológica** e **RTU de bexiga**. Cada uma mostra só os campos pertinentes; a modalidade pode ser trocada depois pelo botão no topo.
+- Ficha estruturada: identificação, indicação, antecedentes oncológicos (última RTU com tempo decorrido, BCG e outras terapias intravesicais), comparação com o exame anterior, procedimento, uretra, próstata e colo vesical, bexiga (cicatrizes de ressecção, suspeita de CIS e localização), lesões, meatos, conclusão e conduta.
+- **Mapa vesical** anatômico: toque no ponto da lesão para numerá-la; meatos (MD/ME), trígono e colo identificados; relação da lesão com o meato. O mapa sai no PDF ao lado da lista de lesões, e cada foto endoscópica pode ser ligada a uma lesão.
+- **Checklist de RTU** (MSKCC, Herr e Anderson) integrado às lesões: número, tamanho, morfologia, tipo e desenho são preenchidos a partir do mapa, sem sobrescrever o que foi marcado à mão. Inclui ressecção em bloco com alça ou laser, resultado do bimanual, estadiamento cTx (indeterminado) e muscular própria no anatomopatológico, separada da visualização intraoperatória do detrusor.
+- **Frascos para anatomopatológico** numerados, com sugestão a partir das lesões.
 
-## Privacidade
+## Segurança clínica
 
-Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (IndexedDB). Nenhum dado de paciente é enviado a servidor algum, nem a este repositório. Para levar os laudos a outro aparelho, use "Laudos" > "Backup (exportar)" e depois "Restaurar backup".
+- Conclusão automática diferencia exame normal de **registro incompleto**: campos essenciais em branco nunca geram "sem alterações".
+- "Preencher achados normais" pede confirmação antes de substituir lesões ou achados já registrados, com a opção de preencher só os campos vazios.
+- Aviso quando a conclusão fica **desatualizada** ou **incompatível** com os achados.
+- **Revisão obrigatória** antes de gerar PDF, imprimir ou copiar, com lista de pendências. É possível emitir um exame justificadamente incompleto, marcando que as pendências foram revisadas.
+- Status **rascunho / finalizado**: o laudo finalizado fica bloqueado para edição até ser reaberto; o PDF de rascunho sai marcado como tal.
+- Salvamento automático, com gravação imediata antes de trocar de paciente, abrir a lista ou sair do app.
+
+## PDF
+
+- Cabeçalho personalizável (instituição, linha secundária e logo) em Laudos > Configurações.
+- Identificação do paciente, status e numeração em todas as páginas; nomes longos quebram linha.
+- Fotos endoscópicas com 1, 2 ou 4 por página.
+
+## Privacidade (LGPD)
+
+Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (IndexedDB). Nenhum dado de paciente é enviado a servidor algum, nem a este repositório.
+
+- **Backup com senha**: o backup pode ser criptografado (AES-256-GCM, chave PBKDF2-SHA256). Sem a senha não há como recuperar o conteúdo. Ao restaurar, laudos mais recentes já existentes no aparelho são mantidos.
+- **Bloqueio por PIN e inatividade** (Configurações): impede o acesso casual ao app. Não criptografa os dados do navegador; use também o bloqueio de tela do aparelho.
+- **CSV anonimizado**: exporta indicadores (modalidade, checklist de RTU, pendências etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
+- O navegador não deve ser o único repositório: o laudo finalizado deve ser incorporado ao prontuário institucional.
 
 ## Como usar
 
-- Online: ative o GitHub Pages (Settings > Pages > Deploy from a branch > `main` / root) e abra o endereço gerado.
+- Online: https://abedaniel1977.github.io/laudo-cistoscopia/
 - Instalar no celular: abra o endereço no Chrome (Android) ou Safari (iPhone) e escolha "Adicionar à tela inicial".
-- Localmente: abra `index.html` no navegador.
+- Arquivo único offline: `python3 tools/build-offline.py` gera `laudo-cistoscopia-offline.html`.
 
 ## Estrutura
 
 - `index.html`: o app inteiro (HTML, CSS e JavaScript).
 - `jspdf.umd.min.js`: biblioteca jsPDF 2.5.1 (licença MIT) para gerar o PDF.
 - `sw.js` e `manifest.webmanifest`: funcionamento offline e instalação.
+- `tools/build-offline.py`: gera a versão offline em arquivo único.
