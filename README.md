@@ -10,6 +10,15 @@ Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no comp
 - **Checklist de RTU** (MSKCC, Herr e Anderson) integrado às lesões: número, tamanho, morfologia, tipo e desenho são preenchidos a partir do mapa, sem sobrescrever o que foi marcado à mão. Inclui ressecção em bloco com alça ou laser, resultado do bimanual, estadiamento cTx (indeterminado) e muscular própria no anatomopatológico, separada da visualização intraoperatória do detrusor.
 - **Frascos para anatomopatológico** numerados, com sugestão a partir das lesões.
 
+## Idiomas (International Edition)
+
+- Português, inglês e espanhol, escolhidos na tela inicial (PT / EN / ES) ou em Configurações. O idioma fica salvo no aparelho; na primeira abertura segue o idioma do navegador (português quando não for inglês nem espanhol).
+- A tradução cobre a interface, a conclusão automática, o texto copiado, o PDF, a impressão e a identificação profissional (CRM/RQE em português; *medical license* / *specialist registration* em inglês; matrícula / registro de especialista em espanhol).
+- Terminologia urológica padronizada: TURBT, *BCG-unresponsive disease*, *urine cytology* e categorias de Paris, *ureteral orifice*, *exophytic lesion* etc.
+- Datas em dd/mm/aaaa (PT, ES) e "28 Nov 2026" em inglês; decimais com vírgula (PT, ES) e ponto (EN).
+- Os valores gravados nos laudos continuam sendo os códigos internos em português, independentes do idioma: um laudo feito em um idioma abre e é emitido em qualquer outro, e o CSV mantém os mesmos nomes de colunas e valores.
+- Textos livres (observações, conclusão já escrita, frascos) não são traduzidos: ficam como foram digitados.
+
 ## Segurança clínica
 
 - Conclusão automática diferencia exame normal de **registro incompleto**: campos essenciais em branco nunca geram "sem alterações".
@@ -32,7 +41,7 @@ Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (I
 
 - **Backup com senha**: o backup pode ser criptografado (AES-256-GCM, chave PBKDF2-SHA256). Sem a senha não há como recuperar o conteúdo. Ao restaurar, laudos mais recentes já existentes no aparelho são mantidos.
 - **Bloqueio por PIN e inatividade** (Configurações): impede o acesso casual ao app. Não criptografa os dados do navegador; use também o bloqueio de tela do aparelho.
-- **CSV anonimizado**: exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
+- **CSV anonimizado**: colunas e valores fixos em português, qualquer que seja o idioma da interface (com a coluna `idioma_laudo`). Exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
 - O navegador não deve ser o único repositório: o laudo finalizado deve ser incorporado ao prontuário institucional.
 
 ## Como usar
@@ -44,6 +53,7 @@ Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (I
 ## Estrutura
 
 - `index.html`: o app inteiro (HTML, CSS e JavaScript).
+- `i18n.js`: traduções (chave em português, valores em inglês e espanhol).
 - `jspdf.umd.min.js`: biblioteca jsPDF 2.5.1 (licença MIT) para gerar o PDF.
 - `sw.js` e `manifest.webmanifest`: funcionamento offline e instalação.
 - `tools/build-offline.py`: gera a versão offline em arquivo único.
