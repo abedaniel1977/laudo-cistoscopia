@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Laudo de Cistoscopia</title>
+<title>CystoReport</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#1F5E8C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,16 +18,17 @@
 :root{
   --bg:#F3F6F8; --surface:#FFFFFF; --ink:#15202B; --muted:#5A6774; --line:#D9E0E6;
   --accent:#1F5E8C; --accent-ink:#FFFFFF; --accent-soft:#E2EDF5; --alert:#A6461F; --alert-soft:#F8E9E1; --danger:#B3261E;
+  --ok:#1E7A46; --ok-soft:#E3F2E8; --marker:#B23A3A; --map-fill:#FBE7DF; --map-line:#A9675C; --map-trig:#E8B4A4; --map-text:#7A4B43;
   --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E141A; --surface:#151D25; --ink:#E5EBF0; --muted:#94A2AF; --line:#283440;
-  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; color-scheme:dark}}
+  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; --ok:#6FCF97; --ok-soft:#183324; --marker:#D9534F; --map-fill:#3A2622; --map-line:#C98B7F; --map-trig:#5C3A33; --map-text:#E8C5BD; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E141A; --surface:#151D25; --ink:#E5EBF0; --muted:#94A2AF; --line:#283440;
-  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; color-scheme:dark}
+  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; --ok:#6FCF97; --ok-soft:#183324; --marker:#D9534F; --map-fill:#3A2622; --map-line:#C98B7F; --map-trig:#5C3A33; --map-text:#E8C5BD; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0}
@@ -91,7 +92,7 @@ textarea{min-height:76px;resize:vertical}
 .empty{font-size:13.5px;color:var(--muted)}
 
 /* bladder map */
-.map{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:12px}
+.map{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:12px}
 .map svg{width:100%;height:auto}
 .map .zone{fill:var(--bg);stroke:var(--line);stroke-width:1.5;cursor:pointer}
 .map .zone:hover{fill:var(--accent-soft)}
@@ -137,20 +138,84 @@ textarea{min-height:76px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13.5px;z-index:50;max-width:calc(100% - 32px)}
 .note{font-size:12.5px;color:var(--muted)}
 
+
+/* home (modality picker) */
+body.homeview main,body.homeview .actions,body.homeview #btnMode{display:none!important}
+#home{padding-block:20px 40px;display:flex;flex-direction:column;gap:12px}
+body:not(.homeview) #home{display:none}
+#home h1{margin:0;font-size:22px}
+#home .sub{margin:0 0 8px;color:var(--muted)}
+#home h2{font-size:14px;margin:12px 0 2px;color:var(--muted);font-weight:600}
+.mcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;cursor:pointer}
+.mcard:hover{border-color:var(--accent)}
+.mcard .ic{flex:none;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.mcard .ic svg{width:24px;height:24px}
+.mcard .tx{flex:1;min-width:0}
+.mcard b{display:block;font-size:16px}
+.mcard .tx{color:var(--ink)}
+.mcard .tx span{display:block;font-size:13.5px;color:var(--muted)}
+.mcard .chev{color:var(--muted);font-size:20px}
+.modechip{font-size:12.5px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.badge.draft{background:var(--alert-soft);color:var(--alert)}
+.badge.final{background:var(--ok-soft);color:var(--ok)}
+.banner{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface)}
+.banner.final{border-color:var(--ok);background:var(--ok-soft)}
+.banner.warn{border-color:var(--alert);background:var(--alert-soft)}
+.banner p{margin:0;flex:1;min-width:200px;font-size:13.5px}
+fieldset#fs{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}
+fieldset#fs[disabled] .chip,fieldset#fs[disabled] input,fieldset#fs[disabled] select,fieldset#fs[disabled] textarea{opacity:.75;cursor:default}
+.warnbox{margin-top:8px;border-left:3px solid var(--alert);background:var(--alert-soft);padding:8px 10px;border-radius:6px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.warnbox:empty{display:none}
+.warnbox .btn{align-self:flex-start;min-height:32px;padding:4px 10px}
+/* review */
+.rev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.rev li{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.rev li i{flex:none;width:18px;height:18px;border-radius:99px;font-style:normal;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.rev li.ok i{background:var(--ok);color:#fff}
+.rev li.bad i{background:transparent;border:1.5px solid var(--danger);color:var(--danger)}
+.ackrow{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.modal{max-height:calc(100vh - 32px);overflow:auto}
+.modal h3{margin:0;font-size:17px}
+.modal .row{flex-wrap:wrap}
+.modal .fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.modal input[type=password],.modal input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;min-height:40px;color:var(--ink)}
+/* lesion number + map markers */
+.lnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:99px;background:var(--marker);color:#fff;font-size:12.5px;font-weight:700;font-family:var(--font-mono)}
+.map .outline{fill:var(--map-fill);stroke:var(--map-line);stroke-width:2.5}
+.map .trig{fill:var(--map-trig);stroke:var(--map-line);stroke-width:1}
+.map .dash{stroke:var(--map-line);stroke-width:1;stroke-dasharray:4 4;fill:none;opacity:.7}
+.map .meato{fill:var(--map-line)}
+.map text{fill:var(--map-text);font-size:10px;font-family:var(--font-body);pointer-events:none}
+.map .mk circle{fill:var(--marker);stroke:#fff;stroke-width:2.5}
+.map .mk text{fill:#fff;font-weight:700;font-size:10px}
+.map .mk.idx circle{stroke:var(--ink)}
+.map svg{cursor:crosshair}
+fieldset[disabled] .map svg{cursor:default}
+/* lock */
+#lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#lock .modal{box-shadow:0 4px 30px rgba(0,0,0,.15)}
+#printFoot{display:none}
 #printArea{display:none}
 @media print{
   body{background:#fff;color:#000}
   .bar,.actions,main,.scrim,.toast,body::before{display:none!important}
+  :root{--map-fill:#FBE7DF;--map-line:#A9675C;--map-trig:#E8B4A4;--map-text:#7A4B43;--marker:#B23A3A;--ink:#000}
   #printArea{display:block;font-size:11.5pt;padding:0 6mm}
   #printArea h1{font-size:16pt;margin:0 0 4pt}
   #printArea h4{font-size:10pt;text-transform:uppercase;letter-spacing:.06em;margin:12pt 0 3pt;border-bottom:1px solid #999}
   #printArea p{margin:1.5pt 0}
   #printArea img{max-width:100%;page-break-before:always;display:block}
+  #printArea .pmap{display:flex;gap:12pt;align-items:flex-start;page-break-inside:avoid}
+  #printArea .pmap svg{width:55mm;height:auto;flex:none}
+  #printArea .pmap img{page-break-before:auto}
+  #printFoot{display:block;position:fixed;bottom:0;left:6mm;right:6mm;font-size:8pt;color:#555;border-top:1px solid #bbb;padding-top:2pt}
+  #home,#lock,.modal-scrim{display:none!important}
 }
 @media (max-width:640px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .map{grid-template-columns:minmax(0,1fr)}
-  .map svg{max-width:240px}
+  .map svg{max-width:320px;margin:0 auto;display:block}
   .bar .hide-s{display:none}
   .actions .btn .lbl-l{display:none}
 }
@@ -161,49 +226,58 @@ textarea{min-height:76px;resize:vertical}
 
 <header class="bar">
   <div class="wrap top">
-    <div class="brand"><b>Laudo de Cistoscopia</b><span id="hdrPatient">Novo laudo</span></div>
+    <div class="brand"><b>CystoReport</b><span id="hdrPatient">Documentação endoscópica urológica</span></div>
+    <button class="modechip" id="btnMode" type="button" title="Trocar a modalidade do exame">Modalidade</button>
     <span class="status hide-s" id="saveState">salvo neste aparelho</span>
     <button class="btn" id="btnNew" type="button" title="Novo laudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="hide-s">Novo</span></button>
     <button class="btn" id="btnList" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Laudos</button>
   </div>
 </header>
 
+<div class="wrap" id="home"></div>
+
 <main class="wrap" id="form">
+  <div id="banner"></div>
   <nav class="jump" id="jump" aria-label="Seções"></nav>
   <div class="quick">
-    <button class="btn" type="button" id="btnNormal">Preencher como exame normal</button>
+    <button class="btn" type="button" id="btnNormal">Preencher achados normais</button>
     <button class="btn ghost" type="button" id="btnPhotoTop">Anexar foto da ficha manual</button>
     <span class="hint">Os laudos ficam salvos apenas neste aparelho. Use "Backup" na lista de laudos para levar a outro aparelho.</span>
   </div>
-  <div id="sections"></div>
+  <fieldset id="fs"><div id="sections" style="display:flex;flex-direction:column;gap:14px"></div></fieldset>
 </main>
 
 <div class="actions"><div class="wrap">
   <span class="grow"></span>
   <button class="btn" type="button" id="btnCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>Copiar <span class="lbl-l">texto</span></button>
   <button class="btn" type="button" id="btnPrint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Imprimir</button>
-  <button class="btn primary" type="button" id="btnPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Gerar PDF</button>
+  <button class="btn primary" type="button" id="btnPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Revisar e gerar PDF</button>
 </div></div>
 
 <input type="file" id="inCam" accept="image/*" capture="environment" class="vis-hide" tabindex="-1">
 <input type="file" id="inGal" accept="image/*" multiple class="vis-hide" tabindex="-1">
 <input type="file" id="inBackup" accept="application/json,.json" class="vis-hide" tabindex="-1">
+<input type="file" id="inLogo" accept="image/*" class="vis-hide" tabindex="-1">
 
 <div class="scrim" id="drawer" hidden>
   <div class="drawer" role="dialog" aria-label="Laudos salvos">
-    <h3>Laudos salvos <span class="sp"></span><button class="btn ghost" type="button" id="btnCloseList">Fechar</button></h3>
+    <h3>Histórico de laudos <span class="sp"></span><button class="btn ghost" type="button" id="btnCloseList">Fechar</button></h3>
     <input type="search" id="q" placeholder="Buscar por nome ou prontuário">
     <div class="list" id="list"></div>
     <div class="foot">
       <button class="btn" type="button" id="btnExport">Backup (exportar)</button>
       <button class="btn" type="button" id="btnImport">Restaurar backup</button>
+      <button class="btn" type="button" id="btnCsv">CSV anonimizado</button>
+      <button class="btn" type="button" id="btnSettings">Configurações</button>
     </div>
   </div>
 </div>
-<div class="modal-scrim" id="confirm" hidden><div class="modal" role="alertdialog"><p id="confirmMsg"></p><div class="row"><button class="btn" type="button" id="cNo">Cancelar</button><button class="btn primary" type="button" id="cYes">Confirmar</button></div></div></div>
-<div class="lightbox" id="lightbox" hidden><img id="lbImg" alt="Foto da ficha"></div>
+<div class="modal-scrim" id="dlg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row" id="dlgR"></div></div></div>
+<div id="lock" hidden><div class="modal" role="dialog" aria-label="Aplicativo bloqueado"><h3>CystoReport bloqueado</h3><p class="note">Digite o PIN deste aparelho para continuar.</p><input type="password" id="pinIn" inputmode="numeric" autocomplete="off" aria-label="PIN"><p class="note" id="pinMsg"></p><div class="row"><button class="btn primary" type="button" id="pinGo">Desbloquear</button></div></div></div>
+<div class="lightbox" id="lightbox" hidden><img id="lbImg" alt="Foto ampliada"></div>
 <div class="toast" id="toast" hidden></div>
 <div id="printArea"></div>
+<div id="printFoot"></div>
 
 <script src="jspdf.umd.min.js"></script>
 <script>
@@ -212,9 +286,18 @@ textarea{min-height:76px;resize:vertical}
 const $=s=>document.querySelector(s);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==="class")e.className=v;else if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(v!==undefined&&v!==null&&v!==false)e.setAttribute(n,v===true?"":v)}for(const c of k.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e};
 const IN_ARTIFACT=!!(window.claude&&typeof window.claude.use==="function");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+/* ---------- modalities ---------- */
+const MODES={
+ diag:{name:"Cistoscopia diagnóstica",short:"Diagnóstica",desc:"Hematúria, sintomas miccionais e investigação.",title:"Laudo de cistoscopia",icon:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>'},
+ vig:{name:"Vigilância oncológica",short:"Vigilância",desc:"Seguimento de pacientes com câncer de bexiga.",title:"Cistoscopia de vigilância oncológica",icon:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>'},
+ rtu:{name:"RTU de bexiga",short:"RTU",desc:"Descrição cirúrgica e checklist de qualidade.",title:"Ressecção transuretral de bexiga (RTU)",icon:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h6"/>'}
+};
 
 /* ---------- schema ---------- */
 const S=(id,label,type,o={})=>Object.assign({id,label,type},o);
+const hasBCG=d=>Array.isArray(d.trat_ves)&&d.trat_ves.some(x=>/BCG/.test(x));
 const SECTIONS=[
  {id:"ident",title:"Identificação",fields:[
   S("nome","Nome do paciente","text",{w2:1}),
@@ -232,16 +315,22 @@ const SECTIONS=[
  {id:"antec",title:"Antecedentes e exames prévios",fields:[
   S("hist_tu","Antecedente de tumor vesical","seg",{options:["Não","Sim"]}),
   S("hist_tipo","Situação atual","seg",{options:["Primário","Recidiva"],show:d=>d.hist_tu==="Sim"}),
-  S("ult_rtu","Data da última RTU","date",{show:d=>d.hist_tu==="Sim"}),
+  S("ult_rtu","Data da última RTU","date",{show:d=>d.hist_tu==="Sim",since:1}),
   S("ult_ap","Último anatomopatológico","text",{show:d=>d.hist_tu==="Sim"}),
   S("risco","Grupo de risco (EAU)","select",{options:["Baixo","Intermediário","Alto","Muito alto"],show:d=>d.hist_tu==="Sim"}),
-  S("trat_ves","Tratamento intravesical prévio","chips",{w2:1,options:["Nenhum","Instilação única pós-RTU","Quimioterapia intravesical","BCG (indução)","BCG (manutenção)"],normal:["Nenhum"],nofill:1,show:d=>d.hist_tu==="Sim"}),
+  S("trat_ves","Tratamento intravesical prévio","chips",{w2:1,options:["Nenhum","Instilação única pós-RTU","Quimioterapia intravesical","Mitomicina C","Gencitabina","Gencitabina + docetaxel","BCG (indução)","BCG (manutenção)","Outra terapia intravesical"],normal:["Nenhum"],nofill:1,show:d=>d.hist_tu==="Sim"}),
   S("trat_ult","Data da última instilação","date",{show:d=>d.hist_tu==="Sim"&&Array.isArray(d.trat_ves)&&d.trat_ves.some(x=>x!=="Nenhum")}),
+  S("bcg_n","Instilações de BCG realizadas","number",{suf:"doses",show:d=>d.hist_tu==="Sim"&&hasBCG(d)}),
+  S("bcg_status","Situação do BCG","select",{options:["Em curso","Esquema completo","Interrompido por toxicidade","Interrompido por outro motivo","Doença BCG-irresponsiva"],show:d=>d.hist_tu==="Sim"&&hasBCG(d)}),
   S("utuc","Tumor do trato urinário superior","select",{options:["Sem antecedente","Antecedente de tumor do trato superior","Em investigação"]}),
   S("urotc","Uro-TC","select",{options:["Normal","Alterada","Não realizada"]}),
   S("cit_prev","Citologia urinária prévia","select",{options:["Negativa (Paris 2)","Células atípicas (Paris 3)","Suspeita para alto grau (Paris 4)","Positiva para alto grau (Paris 5)","Não realizada"]}),
   S("cit_coleta","Citologia / lavado vesical coletado neste exame","seg",{options:["Sim","Não"]}),
   S("antec_obs","Observações","textarea",{w2:1})]},
+ {id:"comp",title:"Comparação com exame anterior",modes:["vig","rtu"],fields:[
+  S("comp_data","Data da cistoscopia anterior","date"),
+  S("comp_res","Comparação com o exame anterior","select",{options:["Primeiro exame de seguimento","Sem lesões, como no exame anterior","Recidiva (lesão nova)","Lesão persistente / residual","Aumento das lesões","Redução das lesões","Exame anterior não disponível"]}),
+  S("comp_obs","Achados do exame anterior","textarea",{w2:1})]},
  {id:"proc",title:"Procedimento",fields:[
   S("aparelho","Aparelho","seg",{options:["Flexível","Rígido"]}),
   S("calibre","Calibre","number",{suf:"Fr"}),
@@ -279,21 +368,26 @@ const SECTIONS=[
   S("litiase","Litíase vesical","select",{options:["Ausente","Presente"],normal:"Ausente"}),
   S("litiase_desc","Cálculos (número e tamanho)","text",{show:d=>d.litiase==="Presente"}),
   S("corpo","Cateter / corpo estranho","select",{options:["Nenhum","Cateter duplo J à direita","Cateter duplo J à esquerda","Cateter duplo J bilateral","Outro corpo estranho"],normal:"Nenhum"}),
+  S("cicatriz","Cicatrizes de ressecção prévia","select",{options:["Não identificadas","Cicatriz(es) sem lesão suspeita","Cicatriz com lesão suspeita"],normal:"Não identificadas",show:d=>R.mode!=="diag"||d.hist_tu==="Sim"}),
+  S("cicatriz_local","Localização das cicatrizes","text",{show:d=>(R.mode!=="diag"||d.hist_tu==="Sim")&&d.cicatriz&&d.cicatriz!=="Não identificadas"}),
+  S("cis_susp","Áreas suspeitas de carcinoma in situ (CIS)","seg",{options:["Não","Sim"],normal:"Não"}),
+  S("cis_local","Localização das áreas suspeitas de CIS","chips",{w2:1,nofill:1,options:["Trígono","Colo vesical","Parede lateral direita","Parede lateral esquerda","Parede posterior","Cúpula","Parede anterior","Uretra prostática"],show:d=>d.cis_susp==="Sim"}),
   S("bexiga_obs","Observações","textarea",{w2:1})]},
- {id:"lesoes",title:"Lesões vesicais",custom:"lesions"},
- {id:"rtu",title:"Checklist RTU de bexiga",fields:[
-  S("rtu","Este procedimento inclui RTU de bexiga?","seg",{w2:1,options:["Sim","Não"]}),
-  S("t_tec","Técnica de RTU","chips",{w2:1,rtu:1,options:["Ressecção em bloco","Ressecção com alça","Fulguração"]}),
+ {id:"lesoes",title:"Lesões vesicais e mapa",custom:"lesions"},
+ {id:"rtu",title:"Checklist RTU de bexiga",modes:["rtu"],fields:[
+  S("t_tec","Técnica de RTU","chips",{w2:1,rtu:1,options:["Ressecção em bloco","Ressecção com alça (fragmentada)","Fulguração"]}),
+  S("t_bloc_fonte","Ressecção em bloco com","seg",{rtu:1,options:["Alça","Laser"],show:d=>Array.isArray(d.t_tec)&&d.t_tec.includes("Ressecção em bloco")}),
   S("t_num","1 · Número de tumores","seg",{w2:1,rtu:1,options:["1","2-5","> 5","Difuso"]}),
   S("t_tam","2 · Tamanho do maior tumor","seg",{w2:1,rtu:1,help:"Referência: a alça de ressecção mede cerca de 1 cm.",options:["< 1 cm","1-3 cm","> 3 cm"]}),
   S("t_tam_cm","Tamanho medido do maior tumor (opcional)","number",{rtu:1,suf:"cm",help:"Ao digitar, a faixa do item 2 é marcada automaticamente."}),
   S("t_morf","3 · Características morfológicas","chips",{w2:1,rtu:1,options:["Papilar","Nodular","Séssil","Plana"]}),
   S("t_tipo","4 · Tipo do tumor","seg",{rtu:1,options:["Primário","Recorrente"]}),
   S("t_cis","5 · Presença de CIS","seg",{rtu:1,options:["Suspeito","Não suspeito"]}),
-  S("t_ct","6 · Estadiamento clínico (AJCC)","seg",{w2:1,rtu:1,options:["cTis","cTa","cT1","cT2","cT3","cT4"]}),
+  S("t_ct","6 · Estadiamento clínico (AJCC)","seg",{w2:1,rtu:1,options:["cTx (indeterminado)","cTis","cTa","cT1","cT2","cT3","cT4"],help:"Use cTx quando não for possível estimar o estágio com segurança."}),
   S("t_bim","7 · Exame bimanual sob anestesia","seg",{rtu:1,options:["Sim","Não"]}),
+  S("t_bim_res","Resultado do exame bimanual","select",{rtu:1,options:["Sem massa palpável","Massa móvel palpável antes da ressecção, ausente após","Massa móvel palpável após a ressecção","Massa fixa à parede pélvica"],show:d=>d.t_bim==="Sim"}),
   S("t_compl","8 · Ressecção completa visual","seg",{rtu:1,options:["Sim","Não"]}),
-  S("t_detr","9 · Músculo detrusor visualizado","seg",{rtu:1,options:["Sim","Não"]}),
+  S("t_detr","9 · Músculo detrusor visualizado (intraoperatório)","seg",{rtu:1,options:["Sim","Não"],help:"Visualização endoscópica. Não substitui a confirmação histológica."}),
   S("t_perf","10 · Avaliação visual para perfuração","seg",{rtu:1,options:["Sim","Não"]}),
   S("t_foto","11 · Foto do leito de ressecção","seg",{rtu:1,options:["Sim","Não"]}),
   S("t_desenho","12 · Desenho ou descrição da localização","seg",{rtu:1,options:["Sim","Não"]}),
@@ -303,7 +397,9 @@ const SECTIONS=[
   S("t_obt","Prevenção do reflexo obturador","select",{rtu:1,options:["Não necessária","Bloqueio do nervo obturador","Bloqueio neuromuscular (anestesia geral)","Ajuste de energia / ressecção bipolar"]}),
   S("t_intra","Intercorrência intraoperatória","select",{rtu:1,options:["Nenhuma","Sangramento significativo","Perfuração extraperitoneal","Perfuração intraperitoneal","Reflexo obturador"],normal:"Nenhuma"}),
   S("t_inst","Instilação imediata pós-RTU","select",{w2:1,rtu:1,options:["Realizada","Não indicada","Contraindicada (perfuração ou ressecção extensa)","Indicada, não realizada"]}),
-  S("t_obs","Observações da RTU","textarea",{w2:1,rtu:1})]},
+  S("ap_mp","Muscular própria no anatomopatológico","select",{rtu:1,options:["Aguardando resultado","Presente no AP","Ausente no AP"],help:"Confirmação histológica, distinta da visualização intraoperatória do detrusor."}),
+  S("t_obs","Descrição cirúrgica / observações","textarea",{w2:1,rtu:1})]},
+ {id:"frascos",title:"Frascos para anatomopatológico",custom:"frascos"},
  {id:"meatos",title:"Meatos ureterais",fields:[
   S("md_pos","Direito · posição","select",{options:["Tópico","Ectópico","Não identificado"],normal:"Tópico"}),
   S("me_pos","Esquerdo · posição","select",{options:["Tópico","Ectópico","Não identificado"],normal:"Tópico"}),
@@ -316,20 +412,25 @@ const SECTIONS=[
   S("toler","Tolerância ao exame","select",{options:["Boa","Regular","Ruim"],show:d=>/^Local/.test(d.anestesia||"")}),
   S("dor","Dor referida (escala 0–10)","number",{suf:"/ 10",show:d=>/^Local/.test(d.anestesia||"")}),
   S("conclusao","Conclusão","textarea",{w2:1,auto:1}),
-  S("conduta","Conduta","chips",{w2:1,options:["Alta urológica","Nova cistoscopia em 3 meses","Nova cistoscopia em 6 meses","Nova cistoscopia em 12 meses","Biópsia vesical","RTU de bexiga","Citologia urinária","Uro-TC","Uretrotomia / uretroplastia","Retirada de duplo J realizada","Estudo urodinâmico","Tratamento clínico"]}),
+  S("conduta","Conduta","chips",{w2:1,options:["Alta urológica","Nova cistoscopia em 3 meses","Nova cistoscopia em 6 meses","Nova cistoscopia em 12 meses","Biópsia vesical","RTU de bexiga","Re-RTU","Citologia urinária","Uro-TC","BCG intravesical","Quimioterapia intravesical","Avaliação para cistectomia","Uretrotomia / uretroplastia","Retirada de duplo J realizada","Estudo urodinâmico","Tratamento clínico"]}),
   S("conduta_obs","Detalhes da conduta","textarea",{w2:1}),
-  S("medico","Médico executor","text"),
-  S("crm","CRM","text")]},
+  S("medico","Médico responsável","text"),
+  S("crm","CRM","text"),
+  S("rqe","RQE","text")]},
  {id:"endo",title:"Imagens endoscópicas",custom:"endo"},
  {id:"ficha",title:"Ficha manual",custom:"photos"}
 ];
 const ALLF=SECTIONS.flatMap(s=>s.fields||[]);
 const FMAP=Object.fromEntries(ALLF.map(f=>[f.id,f]));
-const LES_LOCAL=["Trígono","Colo vesical","Parede lateral direita","Parede lateral esquerda","Parede posterior","Cúpula","Parede anterior","Junto ao meato direito","Junto ao meato esquerdo","Dentro de divertículo"];
+const SEC_OF=Object.fromEntries(SECTIONS.flatMap(s=>(s.fields||[]).map(f=>[f.id,s])));
+const LES_LOCAL=["Trígono","Colo vesical","Parede lateral direita","Parede lateral esquerda","Parede posterior","Cúpula","Parede anterior","Junto ao meato direito","Junto ao meato esquerdo","Dentro de divertículo","Uretra prostática"];
 const LES_ASP=["Papilífera","Séssil / sólida","Plana, eritematosa (suspeita de CIS)","Ulcerada","Cicatriz de RTU prévia"];
 const LES_BASE=["Pediculada","Base larga","Não avaliada"];
+const LES_MEATO=["Distante dos meatos (> 1 cm)","Próxima ao meato direito (até 1 cm)","Próxima ao meato esquerdo (até 1 cm)","Envolve o meato direito","Envolve o meato esquerdo"];
 const LES_PROC=["Nenhum","Biópsia","Fulguração","Biópsia + fulguração","Ressecção (RTU)"];
-const PREF_KEYS=["local","medico","crm","aparelho","calibre","otica","anestesia","imagem"];
+const PREF_GLOBAL=["local","medico","crm","rqe"];
+const PREF_MODE=["aparelho","calibre","otica","anestesia","imagem"];
+const MODE_DEFAULTS={diag:{aparelho:"Flexível",anestesia:"Local (gel de lidocaína 2%)",imagem:"Luz branca"},vig:{aparelho:"Flexível",anestesia:"Local (gel de lidocaína 2%)",imagem:"Luz branca"},rtu:{aparelho:"Rígido",anestesia:"Raquianestesia",imagem:"Luz branca"}};
 
 /* ---------- storage (IndexedDB, fallback memory) ---------- */
 let idb=null; const mem=new Map();
@@ -340,19 +441,38 @@ const store={
  put(o){mem.set(o.id,o);if(!idb)return Promise.resolve(false);return new Promise(res=>{try{const r=tx("readwrite").put(o);r.onsuccess=()=>res(true);r.onerror=()=>res(false)}catch(e){res(false)}})},
  del(id){mem.delete(id);if(!idb)return Promise.resolve();return new Promise(res=>{try{const r=tx("readwrite").delete(id);r.onsuccess=r.onerror=()=>res()}catch(e){res()}})}
 };
-const prefs={get(){try{return JSON.parse(localStorage.getItem("lc-prefs")||"{}")}catch(e){return{}}},set(p){try{localStorage.setItem("lc-prefs",JSON.stringify(p))}catch(e){}},
+const LS={get(k,def){try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v)}catch(e){return def}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const prefs={get(){return LS.get("lc-prefs",{})},set(p){LS.set("lc-prefs",p)},
  last(){try{return localStorage.getItem("lc-last")}catch(e){return null}},setLast(id){try{localStorage.setItem("lc-last",id)}catch(e){}}};
+const settings=()=>Object.assign({inst:"",inst2:"",logo:"",layout:2,pinHash:"",pinSalt:"",lockMin:5},LS.get("lc-settings",{}));
 
 /* ---------- state ---------- */
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function blank(){const p=prefs.get();const d={data:today()};PREF_KEYS.forEach(k=>{if(p[k])d[k]=p[k]});if(!d.anestesia)d.anestesia="Local (gel de lidocaína 2%)";if(!d.aparelho)d.aparelho="Flexível";if(!d.imagem)d.imagem="Luz branca";return{id:uid(),created:Date.now(),updated:Date.now(),d,lesions:[],noLesions:false,photos:[]}}
+function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()};
+ PREF_GLOBAL.forEach(k=>{if(p[k])d[k]=p[k]});
+ PREF_MODE.forEach(k=>{const v=p[mode+":"+k];if(v)d[k]=v;else if(MODE_DEFAULTS[mode][k])d[k]=MODE_DEFAULTS[mode][k]});
+ if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
+ d.rtu=mode==="rtu"?"Sim":"Não";
+ return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
+function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
+ if(!r.mode)r.mode=r.d.rtu==="Sim"?"rtu":(r.d.hist_tu==="Sim"&&Array.isArray(r.d.indicacao)&&r.d.indicacao.includes("Seguimento de tumor vesical")?"vig":"diag");
+ if(!r.status)r.status="rascunho";if(!r.photoLayout)r.photoLayout=2;return r}
 let R=blank();
+const locked=()=>R.status==="finalizado";
+const male=()=>R.d.sexo!=="Feminino";
+
+/* visibility, shared by form, report, conclusion and validation */
+function vis(f){const d=R.d;if(f.male&&!male())return false;if(f.rtu&&R.mode!=="rtu")return false;if(f.show&&!f.show(d))return false;return true}
+const hasBiopsy=()=>R.lesions.some(L=>L.proc&&L.proc!=="Nenhum"&&L.proc!=="Fulguração");
+function secVis(sec){if(sec.modes&&!sec.modes.includes(R.mode))return false;if(sec.id==="frascos")return R.mode==="rtu"||hasBiopsy()||R.frascos.length>0;return true}
+const secTitle=sec=>sec.id==="prostata"&&!male()?"Colo vesical":sec.title;
 
 /* ---------- render form ---------- */
 const sectionsEl=$("#sections");
 function fieldControl(f){
  const v=R.d[f.id];
+ const touch=()=>{if(R.rtuAuto[f.id])delete R.rtuAuto[f.id]};
  if(f.type==="seg"||f.type==="chips"){
   const multi=f.type==="chips";
   const box=el("div",{class:multi?"chips":"seg",role:"group","aria-label":f.label,id:"f_"+f.id});
@@ -360,90 +480,183 @@ function fieldControl(f){
    const on=multi?(Array.isArray(v)&&v.includes(o)):v===o;
    const abn=f.normal&&multi&&!f.normal.includes(o);
    box.append(el("button",{type:"button",class:"chip"+(abn?" abn":""),"aria-pressed":on?"true":"false",onclick:()=>{
+     touch();
      if(multi){let a=Array.isArray(R.d[f.id])?[...R.d[f.id]]:[];
        if(a.includes(o))a=a.filter(x=>x!==o);else{a.push(o);if(f.normal&&f.normal.includes(o))a=[o];else if(f.normal)a=a.filter(x=>!f.normal.includes(x))}
        R.d[f.id]=a}
      else R.d[f.id]=R.d[f.id]===o?"":o;
      changed(true)}},o))});
   return box}
- if(f.type==="select"){const s=el("select",{id:"f_"+f.id});s.append(el("option",{value:""},"—"));f.options.forEach(o=>s.append(el("option",{value:o},o)));s.value=v||"";s.addEventListener("change",()=>{R.d[f.id]=s.value;changed(true)});return s}
- if(f.type==="textarea"){const t=el("textarea",{id:"f_"+f.id,rows:3});t.value=v||"";t.addEventListener("input",()=>{R.d[f.id]=t.value;changed()});return t}
+ if(f.type==="select"){const s=el("select",{id:"f_"+f.id});s.append(el("option",{value:""},"—"));f.options.forEach(o=>s.append(el("option",{value:o},o)));s.value=v||"";s.addEventListener("change",()=>{touch();R.d[f.id]=s.value;changed(true)});return s}
+ if(f.type==="textarea"){const t=el("textarea",{id:"f_"+f.id,rows:f.id==="conclusao"?5:3});t.value=v||"";t.addEventListener("input",()=>{R.d[f.id]=t.value;if(f.id==="conclusao")R.concSig=findSig();changed()});return t}
  const i=el("input",{id:"f_"+f.id,type:f.type==="number"?"number":f.type,inputmode:f.type==="number"?"decimal":null,step:f.type==="number"?"any":null});
  i.value=v||"";
- i.addEventListener("input",()=>{R.d[f.id]=i.value;if(f.id==="nasc"){const a=age(i.value);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}if(f.id==="nome")hdr();if(f.id==="t_tam_cm"){const n=parseFloat(String(i.value).replace(",","."));if(!isNaN(n)&&n>0){R.d.t_tam=n<1?"< 1 cm":n<=3?"1-3 cm":"> 3 cm";document.querySelectorAll("#f_t_tam .chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===R.d.t_tam?"true":"false"));updRtuCount()}}changed()});
+ i.addEventListener("input",()=>{touch();R.d[f.id]=i.value;
+  if(f.id==="nasc"){const a=age(i.value);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}
+  if(f.id==="nome"||f.id==="data")hdr();
+  if(f.id==="t_tam_cm"){const n=num(i.value);if(n>0){R.d.t_tam=tamRange(n);delete R.rtuAuto.t_tam;document.querySelectorAll("#f_t_tam .chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===R.d.t_tam?"true":"false"));updRtuCount()}}
+  changed()});
+ if(f.type==="date")i.addEventListener("change",()=>{if(f.since)changed(true)});
  if(f.suf)return el("div",{class:"suf"},i,el("span",{},f.suf));
  return i}
-function updRtuCount(){const c=document.getElementById("rtuCount");if(!c)return;const it=SECTIONS.find(x=>x.id==="rtu").fields.filter(f=>/^\d/.test(f.label));const k=it.filter(f=>{const v=R.d[f.id];return Array.isArray(v)?v.length:v}).length;c.textContent=k+" de "+it.length+" itens";c.className="n"+(k<it.length?" pend":"")}
+const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(n)?NaN:n};
+const tamRange=n=>n<1?"< 1 cm":n<=3?"1-3 cm":"> 3 cm";
+function updRtuCount(){const c=document.getElementById("rtuCount");if(!c)return;const it=rtuItems();const k=it.filter(f=>filled(R.d[f.id])).length;c.textContent=k+" de "+it.length+" itens";c.className="n"+(k<it.length?" pend":"")}
+const rtuItems=()=>SECTIONS.find(x=>x.id==="rtu").fields.filter(f=>/^\d/.test(f.label));
+const filled=v=>Array.isArray(v)?v.length>0:v!=null&&v!=="";
 function age(s){if(!s)return null;const b=new Date(s+"T00:00"),n=new Date();if(isNaN(b))return null;let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a>=0&&a<130?a:null}
+function monthsBetween(a,b){if(!a)return null;const x=new Date(a+"T00:00"),y=new Date((b||today())+"T00:00");if(isNaN(x)||isNaN(y))return null;let m=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()<x.getDate())m--;return m}
+function sinceText(s){const m=monthsBetween(s,R.d.data);if(m==null||m<0)return"";if(m<1)return"há menos de 1 mês";if(m<24)return"há "+m+(m===1?" mês":" meses");const y=Math.floor(m/12),r=m%12;return"há "+y+" anos"+(r?" e "+r+(r===1?" mês":" meses"):"")}
 
 function render(){
  sectionsEl.replaceChildren();
  const jump=$("#jump");jump.replaceChildren();
- const male=R.d.sexo!=="Feminino";
  let n=0;
  SECTIONS.forEach(sec=>{
-  if(sec.id==="prostata"&&!male){/* only colo vesical for women */}
+  if(!secVis(sec))return;
   n++;
-  const title=sec.id==="prostata"&&!male?"Colo vesical":sec.title;
+  const title=secTitle(sec);
   jump.append(el("a",{href:"#s_"+sec.id,onclick:e=>{e.preventDefault();document.getElementById("s_"+sec.id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}},title));
   const h=el("h2",{},el("span",{class:"n"},String(n).padStart(2,"0")),title,el("span",{class:"sp"}));
-  if(sec.id==="rtu"&&R.d.rtu==="Sim"){h.append(el("span",{class:"n",id:"rtuCount"}));setTimeout(updRtuCount)}
+  if(sec.id==="rtu"){h.append(el("span",{class:"n",id:"rtuCount"}));setTimeout(updRtuCount)}
   const card=el("section",{class:"card",id:"s_"+sec.id},h);
   if(sec.custom==="lesions")card.append(renderLesions());
   else if(sec.custom==="photos")card.append(renderPhotos("ficha"));
   else if(sec.custom==="endo")card.append(renderPhotos("endo"));
+  else if(sec.custom==="frascos")card.append(renderFrascos());
   else{
    if(sec.id==="prostata"){
-    const opts=["Masculino","Feminino"];
     const box=el("div",{class:"seg",role:"group","aria-label":"Sexo do paciente"});
-    opts.forEach(o=>box.append(el("button",{type:"button",class:"chip","aria-pressed":R.d.sexo===o?"true":"false",onclick:()=>{R.d.sexo=R.d.sexo===o?"":o;changed(true)}},o)));
+    ["Masculino","Feminino"].forEach(o=>box.append(el("button",{type:"button",class:"chip","aria-pressed":R.d.sexo===o?"true":"false",onclick:()=>{R.d.sexo=R.d.sexo===o?"":o;changed(true)}},o)));
     card.append(el("div",{class:"f sexbox"},el("span",{class:"lbl"},"Sexo do paciente"),box,
-     el("span",{class:"note"},male?(R.d.sexo?"Mostrando próstata e colo vesical.":"Sem sexo definido: mostrando próstata e colo vesical."):"Feminino: só colo vesical; campos de próstata saem do laudo.")))}
+     el("span",{class:"note"},male()?(R.d.sexo?"Mostrando próstata e colo vesical.":"Sem sexo definido: mostrando próstata e colo vesical."):"Feminino: só colo vesical; campos de próstata saem do laudo.")))}
+   if(sec.id==="rtu"&&R.lesions.length)card.append(el("p",{class:"note",style:"margin:0 0 10px"},"Itens marcados com “a partir das lesões” são preenchidos automaticamente com os dados do mapa vesical. Alterar o item manualmente desliga o preenchimento automático dele."));
    const g=el("div",{class:"grid"});
    sec.fields.forEach(f=>{
-    if(f.male&&!male)return;
-    if(f.rtu&&R.d.rtu!=="Sim")return;
-    if(f.show&&!f.show(R.d))return;
+    if(!vis(f))return;
     const ctl=fieldControl(f);
     const isGroup=f.type==="seg"||f.type==="chips";
     const lab=isGroup?el("span",{class:"lbl"},f.label):el("label",{for:"f_"+f.id},f.label);
-    const wrap=el("div",{class:"f"+(f.w2?" w2":"")},lab,ctl);if(f.help)wrap.append(el("span",{class:"note"},f.help));
-    if(f.auto){wrap.append(el("div",{},el("button",{type:"button",class:"btn ghost",onclick:()=>{R.d.conclusao=autoConclusion();$("#f_conclusao").value=R.d.conclusao;changed()}},"Sugerir conclusão a partir dos achados")))}
+    const wrap=el("div",{class:"f"+(f.w2?" w2":"")},lab,ctl);
+    if(f.help)wrap.append(el("span",{class:"note"},f.help));
+    if(R.rtuAuto[f.id])wrap.append(el("span",{class:"note",style:"color:var(--accent)"},"Preenchido a partir das lesões"));
+    if(f.since&&R.d[f.id]){const t=sinceText(R.d[f.id]);if(t)wrap.append(el("span",{class:"note"},"Tempo desde a última RTU: "+t.replace(/^há /,"")))}
+    if(f.auto){wrap.append(el("div",{id:"concWarn",class:"warnbox"}));wrap.append(el("div",{},el("button",{type:"button",class:"btn ghost",onclick:()=>setConclusion()},"Sugerir conclusão a partir dos achados")))}
     g.append(wrap)});
    card.append(g)}
   sectionsEl.append(card)});
- hdr()}
+ $("#fs").disabled=locked();
+ $("#btnNormal").disabled=locked();$("#btnPhotoTop").disabled=locked();
+ renderBanner();updConcWarn();hdr()}
 
-/* lesions with bladder map */
+function setConclusion(){const go=()=>{R.d.conclusao=autoConclusion();R.concSig=findSig();changed(true)};
+ if(R.d.conclusao&&R.d.conclusao.trim()&&R.d.conclusao.trim()!==autoConclusion().trim())ask("Substituir a conclusão atual pela sugestão gerada a partir dos achados?",go,"Substituir");else go()}
+
+function renderBanner(){const b=$("#banner");b.replaceChildren();
+ if(locked())b.append(el("div",{class:"banner final"},el("p",{},el("b",{},"Laudo finalizado"),R.finalizedAt?" em "+fmtDateTime(R.finalizedAt):"",". Para alterar, reabra o laudo; ele volta a ser rascunho."),el("button",{type:"button",class:"btn",onclick:()=>ask("Reabrir este laudo para edição? Ele voltará ao status de rascunho e precisará ser finalizado de novo.",()=>{R.status="rascunho";R.reopenedAt=Date.now();delete R.finalizedAt;changed(true);toast("Laudo reaberto como rascunho")},"Reabrir")},"Reabrir para edição")));
+}
+
+/* ---------- bladder map ---------- */
+/* Viewer faces the patient: patient's right wall on the viewer's left. */
+const MAP={W:240,H:240,MD:[88,166],ME:[152,166],AP:[120,200],YCUP:62,YAP:108,XL:76,XR:164,YCOLO:200};
+function bez(p0,p1,p2,p3,n){const o=[];for(let i=1;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]])}return o}
+const OUTLINE=(()=>{const P=[[120,30]];
+ P.push(...bez([120,30],[150,8],[226,14],[228,96],16));
+ P.push(...bez([228,96],[230,150],[196,182],[140,206],14));
+ P.push([136,208],[136,236],[104,236],[104,208],[100,206]);
+ P.push(...bez([100,206],[44,182],[10,150],[12,96],14));
+ P.push(...bez([12,96],[14,14],[90,8],[120,30],16));
+ return P.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10])})();
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function hSpan(y){const xs=[];for(let i=0,j=OUTLINE.length-1;i<OUTLINE.length;j=i++){const[xi,yi]=OUTLINE[i],[xj,yj]=OUTLINE[j];if((yi>y)!==(yj>y))xs.push((xj-xi)*(y-yi)/(yj-yi)+xi)}return[Math.min(...xs),Math.max(...xs)]}
+function vTop(x){let best=999;for(let i=0,j=OUTLINE.length-1;i<OUTLINE.length;j=i++){const[xi,yi]=OUTLINE[i],[xj,yj]=OUTLINE[j];if((xi>x)!==(xj>x)){const y=(yj-yi)*(x-xi)/(xj-xi)+yi;if(y<best)best=y}}return best}
+const TRI=[MAP.MD,MAP.ME,MAP.AP];
+function zoneAt(x,y){
+ if(!inPoly(x,y,OUTLINE))return null;
+ if(Math.hypot(x-MAP.MD[0],y-MAP.MD[1])<10)return"Junto ao meato direito";
+ if(Math.hypot(x-MAP.ME[0],y-MAP.ME[1])<10)return"Junto ao meato esquerdo";
+ if(inPoly(x,y,TRI))return"Trígono";
+ if(y>=MAP.YCOLO)return"Colo vesical";
+ if(y<MAP.YCUP)return"Cúpula";
+ if(x<MAP.XL)return"Parede lateral direita";
+ if(x>MAP.XR)return"Parede lateral esquerda";
+ return y<MAP.YAP?"Parede anterior":"Parede posterior"}
+const ZONE_C={"Cúpula":[156,44],"Parede anterior":[120,72],"Parede posterior":[120,120],"Parede lateral direita":[44,124],"Parede lateral esquerda":[196,124],"Trígono":[120,182],"Colo vesical":[120,220],"Junto ao meato direito":[88,166],"Junto ao meato esquerdo":[152,166],"Dentro de divertículo":[60,74],"Uretra prostática":[120,226]};
+function markerPositions(){const used={};return R.lesions.map(L=>{if(Array.isArray(L.pos))return L.pos;const z=L.local||"";const c=ZONE_C[z]||[120,134];const i=used[z]=(used[z]||0)+1;const k=i-1;return[c[0]+[0,20,-20][k%3],c[1]+Math.floor(k/3)*20]})}
+function dashLines(){const L=[];const[a,b]=hSpan(MAP.YCUP);L.push([[a+4,MAP.YCUP],[b-4,MAP.YCUP]]);
+ L.push([[MAP.XL,MAP.YCUP],[MAP.XL,MAP.MD[1]-8]]);L.push([[MAP.XR,MAP.YCUP],[MAP.XR,MAP.ME[1]-8]]);
+ L.push([[MAP.XL,MAP.YAP],[MAP.XR,MAP.YAP]]);
+ const[c,d]=hSpan(MAP.YCOLO);L.push([[c+2,MAP.YCOLO],[MAP.AP[0]-10,MAP.YCOLO]]);L.push([[MAP.AP[0]+10,MAP.YCOLO],[d-2,MAP.YCOLO]]);return L}
+const MAP_LABELS=[["Cúpula",120,46],["Parede anterior",120,90],["Parede posterior",120,136],["Lateral D",44,104],["Lateral E",196,104],["Trígono",120,188],["Colo",120,224],["MD",MAP.MD[0]-2,MAP.MD[1]-9],["ME",MAP.ME[0]+2,MAP.ME[1]-9]];
+function mapSVG(opts={}){const pts=OUTLINE.map(p=>p.join(",")).join(" ");const pos=markerPositions();
+ return `<svg viewBox="0 0 ${MAP.W} ${MAP.H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa vesical com ${R.lesions.length} lesão(ões) numerada(s)">`+
+  `<polygon class="outline" points="${pts}"/>`+
+  `<polygon class="trig" points="${TRI.map(p=>p.join(",")).join(" ")}"/>`+
+  dashLines().map(l=>`<line class="dash" x1="${l[0][0]}" y1="${l[0][1]}" x2="${l[1][0]}" y2="${l[1][1]}"/>`).join("")+
+  `<circle class="meato" cx="${MAP.MD[0]}" cy="${MAP.MD[1]}" r="5"/><circle class="meato" cx="${MAP.ME[0]}" cy="${MAP.ME[1]}" r="5"/>`+
+  MAP_LABELS.map(([t,x,y])=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join("")+
+  R.lesions.map((L,i)=>`<g class="mk${L.indice?" idx":""}" data-les="${i}"><circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="9"/><text x="${pos[i][0]}" y="${pos[i][1]+3.5}" text-anchor="middle">${i+1}</text></g>`).join("")+
+  `</svg>`}
+
 function renderLesions(){
  const box=el("div",{});
- const zones=[["Cúpula",60,6,100,38],["Parede anterior",14,40,52,46],["Parede posterior",154,40,52,46],["Parede lateral direita",14,92,52,52],["Parede lateral esquerda",154,92,52,52],["Trígono",70,108,80,40],["Colo vesical",88,152,44,22]];
- const used=new Set(R.lesions.map(l=>l.local));
- const svg='<svg viewBox="0 0 220 180" role="img" aria-label="Mapa vesical: toque numa região para adicionar uma lesão">'+
-  '<path d="M110 8 C40 8 14 50 14 100 C14 140 50 168 110 172 C170 168 206 140 206 100 C206 50 180 8 110 8Z" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5"/>'+
-  zones.map(z=>`<g data-z="${z[0]}"><rect class="zone${used.has(z[0])?" on":""}" x="${z[1]}" y="${z[2]}" width="${z[3]}" height="${z[4]}" rx="8" tabindex="0"/><text x="${z[1]+z[3]/2}" y="${z[2]+z[4]/2+3}" text-anchor="middle">${short(z[0])}</text></g>`).join("")+
-  '<circle cx="88" cy="112" r="3" fill="currentColor" fill-opacity=".45"/><circle cx="132" cy="112" r="3" fill="currentColor" fill-opacity=".45"/>'+
-  '<text x="88" y="104" text-anchor="middle">MD</text><text x="132" y="104" text-anchor="middle">ME</text></svg>';
  const map=el("div",{class:"map"});
- const holder=el("div",{style:"color:var(--muted)"});holder.innerHTML=svg;
- holder.querySelectorAll("g[data-z]").forEach(g=>{const add=()=>{R.noLesions=false;R.lesions.push({local:g.dataset.z,numero:"1"});changed(true)};g.addEventListener("click",add);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();add()}})});
+ const holder=el("div",{});holder.innerHTML=mapSVG();
+ const svg=holder.querySelector("svg");
+ svg.addEventListener("click",e=>{if(locked())return;
+  const mk=e.target.closest&&e.target.closest("g[data-les]");
+  if(mk){const c=document.getElementById("les_card_"+mk.dataset.les);if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return}
+  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();if(!m)return;const q=p.matrixTransform(m.inverse());
+  const z=zoneAt(q.x,q.y);if(!z)return;
+  R.noLesions=false;R.lesions.push({local:z,pos:[Math.round(q.x),Math.round(q.y)],numero:"1"});changed(true);
+  setTimeout(()=>{const c=document.getElementById("les_card_"+(R.lesions.length-1));if(c)c.scrollIntoView({behavior:"smooth",block:"nearest"})},50)});
  map.append(holder,el("div",{class:"cap"},
-   el("p",{style:"margin:0 0 10px"},"Toque numa região do mapa para registrar uma lesão nessa parede, ou use o botão abaixo."),
+   el("p",{style:"margin:0 0 6px"},"Toque no ponto do mapa onde está a lesão: ela recebe um número e a parede é preenchida. Toque no número para ir até a lesão."),
+   el("p",{class:"note",style:"margin:0 0 10px"},"Vista frontal: parede direita do paciente à esquerda do desenho. MD e ME: meatos ureterais."),
    el("div",{class:"seg",style:"max-width:340px"},
-     el("button",{type:"button",class:"chip","aria-pressed":R.noLesions?"true":"false",onclick:()=>{R.noLesions=!R.noLesions;if(R.noLesions)R.lesions=[];changed(true)}},"Sem lesões vegetantes"),
+     el("button",{type:"button",class:"chip","aria-pressed":R.noLesions?"true":"false",onclick:()=>{
+       const go=()=>{R.noLesions=!R.noLesions;if(R.noLesions)R.lesions=[];changed(true)};
+       if(!R.noLesions&&R.lesions.length)ask(`Marcar “sem lesões vegetantes” remove as ${R.lesions.length} lesão(ões) registradas. Continuar?`,go,"Remover lesões");else go()}},"Sem lesões vegetantes"),
      el("button",{type:"button",class:"chip","aria-pressed":"false",onclick:()=>{R.noLesions=false;R.lesions.push({numero:"1"});changed(true)}},"+ Adicionar lesão"))));
  box.append(map);
  const list=el("div",{class:"lesions"});
- if(!R.lesions.length)list.append(el("p",{class:"empty"},R.noLesions?"Registrado: ausência de lesões vegetantes.":"Nenhuma lesão registrada."));
+ if(!R.lesions.length)list.append(el("p",{class:"empty"},R.noLesions?"Registrado: ausência de lesões vegetantes.":"Nenhuma lesão registrada. Marque “Sem lesões vegetantes” se não houver lesões."));
  R.lesions.forEach((L,i)=>{
-  const sel=(k,opts,lab)=>{const s=el("select",{id:`les_${i}_${k}`});s.append(el("option",{value:""},"—"));opts.forEach(o=>s.append(el("option",{value:o},o)));s.value=L[k]||"";s.addEventListener("change",()=>{L[k]=s.value;changed(k==="local")});return el("div",{class:"f"},el("label",{for:s.id},lab),s)};
-  const num=(k,lab,suf)=>{const t=el("input",{id:`les_${i}_${k}`,type:"number",inputmode:"decimal",step:"any"});t.value=L[k]||"";t.addEventListener("input",()=>{L[k]=t.value;changed()});return el("div",{class:"f"},el("label",{for:t.id},lab),el("div",{class:"suf"},t,el("span",{},suf)))};
+  const sel=(k,opts,lab)=>{const s=el("select",{id:`les_${i}_${k}`});s.append(el("option",{value:""},"—"));opts.forEach(o=>s.append(el("option",{value:o},o)));s.value=L[k]||"";s.addEventListener("change",()=>{L[k]=s.value;if(k==="local")delete L.pos;changed(["local","proc","aspecto"].includes(k))});return el("div",{class:"f"},el("label",{for:s.id},lab),s)};
+  const numf=(k,lab,suf)=>{const t=el("input",{id:`les_${i}_${k}`,type:"number",inputmode:"decimal",step:"any"});t.value=L[k]||"";t.addEventListener("input",()=>{L[k]=t.value;changed()});return el("div",{class:"f"},el("label",{for:t.id},lab),el("div",{class:"suf"},t,el("span",{},suf)))};
   const obs=el("input",{id:`les_${i}_obs`,type:"text"});obs.value=L.obs||"";obs.addEventListener("input",()=>{L.obs=obs.value;changed()});
-  list.append(el("div",{class:"lesion"},
-   el("div",{class:"head"},"Lesão "+(i+1),el("span",{class:"sp"}),el("button",{type:"button",class:"btn ghost danger",onclick:()=>{R.lesions.splice(i,1);changed(true)}},"Remover")),
-   el("div",{class:"grid"},sel("local",LES_LOCAL,"Localização"),sel("aspecto",LES_ASP,"Aspecto"),num("numero","Número","lesões"),num("tamanho","Maior diâmetro","cm"),sel("base",LES_BASE,"Base"),sel("proc",LES_PROC,"Procedimento na lesão"),el("div",{class:"f"},el("span",{class:"lbl"},"Lesão índice"),el("div",{class:"seg"},el("button",{type:"button",class:"chip","aria-pressed":L.indice?"true":"false",onclick:()=>{const on=!L.indice;R.lesions.forEach(x=>delete x.indice);if(on)L.indice=true;changed(true)}},L.indice?"Sim (maior / mais suspeita)":"Marcar como lesão índice"))),el("div",{class:"f w2"},el("label",{for:obs.id},"Observação"),obs)))) });
+  const figs=R.photos.filter(isEndo).map((p,j)=>[p,j]).filter(([p])=>String(p.lesao)===String(i+1)).map(([p,j])=>"Figura "+(j+1));
+  list.append(el("div",{class:"lesion",id:"les_card_"+i},
+   el("div",{class:"head"},el("span",{class:"lnum"},String(i+1)),"Lesão "+(i+1),figs.length?el("span",{class:"note"},"· "+figs.join(", ")):null,el("span",{class:"sp"}),el("button",{type:"button",class:"btn ghost danger",onclick:()=>ask(`Remover a lesão ${i+1}? As lesões seguintes serão renumeradas.`,()=>{R.lesions.splice(i,1);R.photos.forEach(p=>{const n=parseInt(p.lesao,10);if(n===i+1)delete p.lesao;else if(n>i+1)p.lesao=String(n-1)});changed(true)},"Remover")},"Remover")),
+   el("div",{class:"grid"},sel("local",LES_LOCAL,"Localização"),sel("aspecto",LES_ASP,"Aspecto"),numf("numero","Número","lesões"),numf("tamanho","Maior diâmetro","cm"),sel("base",LES_BASE,"Base"),sel("meato_rel",LES_MEATO,"Relação com os meatos ureterais"),sel("proc",LES_PROC,"Procedimento na lesão"),el("div",{class:"f"},el("span",{class:"lbl"},"Lesão índice"),el("div",{class:"seg"},el("button",{type:"button",class:"chip","aria-pressed":L.indice?"true":"false",onclick:()=>{const on=!L.indice;R.lesions.forEach(x=>delete x.indice);if(on)L.indice=true;changed(true)}},L.indice?"Sim (maior / mais suspeita)":"Marcar como lesão índice"))),el("div",{class:"f w2"},el("label",{for:obs.id},"Observação"),obs)))) });
  box.append(list);return box}
-function short(z){return({"Parede anterior":"ANT","Parede posterior":"POST","Parede lateral direita":"LAT D","Parede lateral esquerda":"LAT E","Cúpula":"CÚPULA","Trígono":"TRÍGONO","Colo vesical":"COLO"})[z]||z}
+
+/* specimen jars */
+function renderFrascos(){
+ const box=el("div",{class:"lesions"});
+ box.append(el("p",{class:"note",style:"margin:0"},"Identifique cada frasco enviado à patologia, na ordem da etiqueta, para rastrear o resultado de cada lesão."));
+ R.frascos.forEach((F,i)=>{const t=el("input",{type:"text",id:"fr_"+i,placeholder:"Ex.: Lesão 1, parede lateral direita (fragmentos superficiais)"});t.value=F.desc||"";t.addEventListener("input",()=>{F.desc=t.value;changed()});
+  box.append(el("div",{class:"f"},el("label",{for:t.id},"Frasco "+(i+1)),el("div",{class:"suf"},t,el("button",{type:"button",class:"btn ghost danger","aria-label":"Remover frasco "+(i+1),onclick:()=>{R.frascos.splice(i,1);changed(true)}},"×"))))});
+ box.append(el("div",{class:"quick"},
+  el("button",{type:"button",class:"btn",onclick:()=>{R.frascos.push({desc:""});changed(true)}},"+ Adicionar frasco"),
+  el("button",{type:"button",class:"btn ghost",onclick:()=>{const s=suggestFrascos();if(!s.length){toast("Registre lesões com biópsia ou ressecção para sugerir frascos.");return}const have=new Set(R.frascos.map(f=>f.desc));s.forEach(x=>{if(!have.has(x))R.frascos.push({desc:x})});changed(true)}},"Sugerir a partir das lesões")));
+ return box}
+function suggestFrascos(){const o=[];R.lesions.forEach((L,i)=>{if(!L.proc||L.proc==="Nenhum"||L.proc==="Fulguração")return;o.push("Lesão "+(i+1)+(L.local?" – "+L.local.toLowerCase():"")+(L.proc==="Ressecção (RTU)"?" (ressecção)":" (biópsia)"))});
+ if(R.mode==="rtu"&&R.d.t_biop==="Sim")R.lesions.forEach((L,i)=>{if(L.proc==="Ressecção (RTU)")o.push("Base / leito da lesão "+(i+1)+" (biópsia profunda com detrusor)")});
+ const ad=Array.isArray(R.d.t_biop_ad)&&R.mode==="rtu"?R.d.t_biop_ad.filter(x=>x!=="Nenhuma"):[];ad.forEach(x=>o.push(x));
+ if(R.d.cis_susp==="Sim"&&Array.isArray(R.d.cis_local))R.d.cis_local.forEach(z=>o.push("Área suspeita de CIS – "+z.toLowerCase()));
+ return o}
+
+/* checklist ← lesions integration (fills only empty items or items it filled itself) */
+function syncRtu(){if(R.mode!=="rtu")return;const d=R.d,L=R.lesions.filter(x=>x.aspecto!=="Cicatriz de RTU prévia");const calc={};
+ if(L.length){const n=L.reduce((s,x)=>s+(parseInt(x.numero||"1",10)||1),0);calc.t_num=n===1?"1":n<=5?"2-5":"> 5";
+  const mx=Math.max(0,...L.map(x=>num(x.tamanho)).filter(x=>x>0));if(mx>0){calc.t_tam_cm=String(mx);calc.t_tam=tamRange(mx)}
+  const mo=[...new Set(L.map(x=>({"Papilífera":"Papilar","Séssil / sólida":"Séssil","Plana, eritematosa (suspeita de CIS)":"Plana"})[x.aspecto]).filter(Boolean))];if(mo.length)calc.t_morf=mo;
+  if(L.some(x=>x.local))calc.t_desenho="Sim"}
+ if(L.some(x=>/CIS/.test(x.aspecto||""))||d.cis_susp==="Sim")calc.t_cis="Suspeito";
+ if(d.hist_tu==="Sim")calc.t_tipo=d.hist_tipo==="Recidiva"?"Recorrente":d.hist_tipo==="Primário"?"Primário":undefined;else if(d.hist_tu==="Não")calc.t_tipo="Primário";
+ Object.entries(calc).forEach(([k,v])=>{if(v==null)return;if(!filled(d[k])||R.rtuAuto[k]){d[k]=v;R.rtuAuto[k]=1}});
+ Object.keys(R.rtuAuto).forEach(k=>{if(!(k in calc)||calc[k]==null){delete d[k];delete R.rtuAuto[k]}})}
 
 /* photos */
 let photoKind="ficha";
@@ -452,20 +665,23 @@ function renderPhotos(kind){
  const endo=kind==="endo";
  const pick=inp=>{photoKind=kind;$(inp).click()};
  const d=el("div",{class:"drop",id:endo?"dropEndo":"drop"},
-  el("p",{},endo?"Anexe fotos do monitor ou capturas do vídeo. Cada imagem pode ter uma legenda (ex.: lesão papilífera de 1,5 cm, parede lateral direita). Saem no PDF depois do laudo.":"Fotografe a ficha preenchida à mão. A imagem é anexada a este laudo e sai nas páginas finais do PDF."),
+  el("p",{},endo?"Anexe fotos do monitor ou capturas do vídeo. Relacione cada imagem a uma lesão do mapa e escreva uma legenda. Saem no PDF depois do laudo.":"Fotografe a ficha preenchida à mão. A imagem é anexada a este laudo e sai nas páginas finais do PDF."),
   el("div",{class:"quick"},
    el("button",{type:"button",class:"btn primary",onclick:()=>pick("#inCam")},camIcon(),"Tirar foto"),
    el("button",{type:"button",class:"btn",onclick:()=>pick("#inGal")},"Escolher da galeria / arquivo")));
+ if(endo){const seg=el("div",{class:"seg",role:"group","aria-label":"Fotos por página no PDF",style:"max-width:300px"});[1,2,4].forEach(k=>seg.append(el("button",{type:"button",class:"chip","aria-pressed":R.photoLayout===k?"true":"false",onclick:()=>{R.photoLayout=k;changed(true)}},String(k))));d.append(el("div",{class:"f"},el("span",{class:"lbl"},"Fotos por página no PDF"),seg))}
  const mine=R.photos.map((p,i)=>[p,i]).filter(([p])=>endo?isEndo(p):!isEndo(p));
  if(mine.length){const g=el("div",{class:"photos"});mine.forEach(([p,i],j)=>{
    const img=el("img",{src:p.src,alt:(endo?"Imagem endoscópica ":"Ficha manual, foto ")+(j+1),onclick:()=>{$("#lbImg").src=p.src;$("#lightbox").hidden=false}});
-   const box=el("div",{class:"ph"},img,el("button",{type:"button",class:"x","aria-label":"Remover foto "+(j+1),onclick:()=>ask("Remover esta foto do laudo?",()=>{R.photos.splice(i,1);changed(true)})},"×"),el("div",{class:"cap"},(endo?"Figura ":"Foto ")+(j+1)+" · "+Math.round(p.src.length*0.75/1024)+" KB"));
-   if(endo){const c=el("input",{type:"text",placeholder:"Legenda","aria-label":"Legenda da figura "+(j+1),style:"border:0;border-top:1px solid var(--line);border-radius:0;min-height:34px;font-size:13px"});c.value=p.legenda||"";c.addEventListener("input",()=>{p.legenda=c.value;changed()});box.append(c)}
+   const box=el("div",{class:"ph"},img,el("button",{type:"button",class:"x","aria-label":"Remover foto "+(j+1),onclick:()=>ask("Remover esta foto do laudo?",()=>{R.photos.splice(i,1);changed(true)},"Remover")},"×"),el("div",{class:"cap"},(endo?"Figura ":"Foto ")+(j+1)+" · "+Math.round(p.src.length*0.75/1024)+" KB"));
+   if(endo){
+    const s=el("select",{"aria-label":"Lesão da figura "+(j+1),style:"border:0;border-top:1px solid var(--line);border-radius:0;min-height:34px;font-size:13px"});s.append(el("option",{value:""},"Sem lesão relacionada"));R.lesions.forEach((L,k)=>s.append(el("option",{value:String(k+1)},"Lesão "+(k+1)+(L.local?" · "+L.local:""))));s.value=p.lesao||"";s.addEventListener("change",()=>{p.lesao=s.value;changed(true)});box.append(s);
+    const c=el("input",{type:"text",placeholder:"Legenda","aria-label":"Legenda da figura "+(j+1),style:"border:0;border-top:1px solid var(--line);border-radius:0;min-height:34px;font-size:13px"});c.value=p.legenda||"";c.addEventListener("input",()=>{p.legenda=c.value;changed()});box.append(c)}
    g.append(box)});
    d.append(g)}
  ["dragover","dragenter"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("over")}));
  ["dragleave","drop"].forEach(ev=>d.addEventListener(ev,()=>d.classList.remove("over")));
- d.addEventListener("drop",e=>{e.preventDefault();photoKind=kind;addFiles(e.dataTransfer.files)});
+ d.addEventListener("drop",e=>{e.preventDefault();if(locked())return;photoKind=kind;addFiles(e.dataTransfer.files)});
  return d}
 function camIcon(){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","2");s.innerHTML='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';return s}
 async function addFiles(files){
@@ -474,131 +690,370 @@ async function addFiles(files){
  toast("Processando foto…");
  for(const f of arr){try{R.photos.push({src:await shrink(f),added:Date.now(),kind:photoKind})}catch(e){toast("Não foi possível ler "+f.name+". Tente uma foto em JPG ou PNG.")}}
  changed(true);toast(arr.length>1?arr.length+" fotos anexadas":"Foto anexada")}
-function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const M=1800;let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.82))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+function shrink(file,M=1800,q=0.82){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
 $("#inCam").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
 $("#inGal").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
 $("#btnPhotoTop").addEventListener("click",()=>{photoKind="ficha";document.getElementById("s_ficha").scrollIntoView()});
 $("#lightbox").addEventListener("click",()=>$("#lightbox").hidden=true);
 
-/* ---------- save ---------- */
-let tmr=null;
-function changed(rerender){R.updated=Date.now();$("#saveState").textContent="salvando…";if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}clearTimeout(tmr);tmr=setTimeout(save,500)}
-async function save(){const p=prefs.get();PREF_KEYS.forEach(k=>{if(R.d[k])p[k]=R.d[k]});prefs.set(p);const ok=await store.put(JSON.parse(JSON.stringify(R)));prefs.setLast(R.id);$("#saveState").textContent=ok?"salvo neste aparelho":"não salvo (armazenamento bloqueado)"}
-function hdr(){const n=R.d.nome||"Novo laudo";$("#hdrPatient").textContent=n+(R.d.data?" · "+fmtDate(R.d.data):"")}
+/* ---------- save (debounced, flushed before switching report or leaving) ---------- */
+let tmr=null,saving=null;
+function changed(rerender){R.updated=Date.now();if(R.mode==="rtu")R.d.rtu="Sim";syncRtu();$("#saveState").textContent="salvando…";if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}else{updConcWarn();updRtuCount()}clearTimeout(tmr);tmr=setTimeout(()=>{tmr=null;save()},500)}
+function save(){const snap=JSON.parse(JSON.stringify(R));const p=prefs.get();PREF_GLOBAL.forEach(k=>{if(snap.d[k])p[k]=snap.d[k]});PREF_MODE.forEach(k=>{if(snap.d[k])p[snap.mode+":"+k]=snap.d[k]});prefs.set(p);
+ saving=store.put(snap).then(ok=>{prefs.setLast(snap.id);$("#saveState").textContent=ok?"salvo neste aparelho":"não salvo (armazenamento bloqueado)";return ok});return saving}
+async function flush(){if(tmr){clearTimeout(tmr);tmr=null;await save()}else if(saving)await saving}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
+window.addEventListener("pagehide",()=>{flush()});
+window.addEventListener("beforeunload",e=>{if(tmr){flush();e.preventDefault();e.returnValue=""}});
+function hdr(){const home=document.body.classList.contains("homeview");
+ $("#hdrPatient").replaceChildren(home?"Documentação endoscópica urológica":(R.d.nome||"Novo laudo")+(R.d.data?" · "+fmtDate(R.d.data):""));
+ if(!home)$("#hdrPatient").append(el("span",{class:"badge "+(locked()?"final":"draft")},locked()?"Finalizado":"Rascunho"));
+ $("#btnMode").textContent=MODES[R.mode].short}
 const fmtDate=s=>{if(!s)return"";const[y,m,d]=s.split("-");return d&&m&&y?`${d}/${m}/${y}`:s};
+const fmtDateTime=t=>{const d=new Date(t);return d.toLocaleDateString("pt-BR")+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
 
 /* ---------- text report ---------- */
-function val(f){const v=R.d[f.id];if(Array.isArray(v))return v.join(", ");if(v==null||v==="")return"";if(f.type==="date")return fmtDate(v);return f.suf?dec(v)+" "+f.suf:String(v)}
 const dec=v=>String(v).replace(".",",");
-function lesionText(L,i){const n=parseInt(L.numero||"1",10)||1;let t=(n>1?n+" lesões":"Lesão")+(L.aspecto?" "+L.aspecto.toLowerCase():"");if(L.local)t+=(L.local==="Dentro de divertículo"?" ":/^Junto/.test(L.local)?" ":" em ")+L.local.toLowerCase().replace(/^parede/,"parede");const x=[];if(L.tamanho)x.push((n>1?"a maior com ":"com ")+dec(L.tamanho)+" cm");if(L.base&&L.base!=="Não avaliada")x.push(L.base.toLowerCase());if(L.proc&&L.proc!=="Nenhum")x.push(L.proc==="Ressecção (RTU)"?"ressecada":L.proc.toLowerCase()+" realizada");if(L.obs)x.push(L.obs);return t+(x.length?", "+x.join(", "):"")+(L.indice?" (lesão índice)":"")}
+function val(f){const v=R.d[f.id];if(Array.isArray(v))return v.join(", ");if(v==null||v==="")return"";if(f.type==="date"){const s=fmtDate(v);if(f.since){const t=sinceText(v);return t?s+" ("+t+")":s}return s}return f.suf?dec(v)+" "+f.suf:String(v)}
+function lesionText(L,i){const n=parseInt(L.numero||"1",10)||1;let t=(n>1?n+" lesões":"Lesão")+(L.aspecto?" "+L.aspecto.toLowerCase():"");if(L.local)t+=(L.local==="Dentro de divertículo"?" ":/^Junto/.test(L.local)?" ":" em ")+L.local.toLowerCase();const x=[];if(L.tamanho)x.push((n>1?"a maior com ":"com ")+dec(L.tamanho)+" cm");if(L.base&&L.base!=="Não avaliada")x.push(L.base.toLowerCase());if(L.meato_rel)x.push(L.meato_rel.toLowerCase());if(L.proc&&L.proc!=="Nenhum")x.push(L.proc==="Ressecção (RTU)"?"ressecada":L.proc.toLowerCase()+" realizada");if(L.obs)x.push(L.obs);return t+(x.length?", "+x.join(", "):"")+(L.indice?" (lesão índice)":"")}
+function figsOf(i){return R.photos.filter(isEndo).map((p,j)=>[p,j]).filter(([p])=>String(p.lesao)===String(i+1)).map(([,j])=>j+1)}
 function reportSections(){
- const male=R.d.sexo!=="Feminino";const out=[];
+ const out=[];
  SECTIONS.forEach(sec=>{
-  if(sec.id==="ident"||sec.id==="ficha"||sec.id==="endo")return;
+  if(sec.id==="ident"||sec.id==="ficha"||sec.id==="endo"||!secVis(sec))return;
   const lines=[];
-  if(sec.custom==="lesions"){if(R.lesions.length)R.lesions.forEach((L,i)=>lines.push(lesionText(L,i)));else if(R.noLesions)lines.push("Ausência de lesões vegetantes.")}
+  if(sec.custom==="lesions"){if(R.lesions.length)R.lesions.forEach((L,i)=>{const f=figsOf(i);lines.push({num:i+1,text:lesionText(L,i)+(f.length?" [Fig. "+f.join(", ")+"]":"")})});else if(R.noLesions)lines.push("Ausência de lesões vegetantes.")}
+  else if(sec.custom==="frascos"){R.frascos.forEach((F,i)=>{if(F.desc)lines.push({label:"Frasco "+(i+1),text:F.desc})})}
   else if(sec.id==="meatos"){[["d","Direito"],["e","Esquerdo"]].forEach(([k,n])=>{const v=["pos","forma","efl"].map(x=>R.d["m"+k+"_"+x]).filter(Boolean);if(v.length)lines.push({label:n,text:v.join(", ").toLowerCase().replace(/^./,c=>c.toUpperCase())})})}
-  else sec.fields.forEach(f=>{if(f.male&&!male)return;if(f.rtu&&R.d.rtu!=="Sim")return;if(f.id==="rtu"||f.id==="t_tam_cm")return;if(f.id==="t_tam"&&R.d.t_tam_cm){lines.push({label:f.label,text:dec(R.d.t_tam_cm)+" cm"+(R.d.t_tam?" ("+R.d.t_tam+")":"")});return}if(f.show&&!f.show(R.d))return;if(["medico","crm"].includes(f.id))return;const v=val(f);if(!v||v==="Não se aplica")return;if(/_obs$/.test(f.id)||f.id==="conclusao")lines.push({label:f.id==="conclusao"?"Conclusão":f.label,text:v,block:1});else lines.push({label:f.label,text:v})});
-  if(lines.length)out.push({title:sec.id==="prostata"&&!male?"Colo vesical":sec.id==="rtu"?"Checklist RTU de bexiga (MSKCC, Herr e Anderson; complementos JSUO)":sec.title,lines})});
+  else sec.fields.forEach(f=>{if(!vis(f))return;if(f.id==="t_tam_cm")return;if(f.id==="t_tam"&&R.d.t_tam_cm){lines.push({label:f.label,text:dec(R.d.t_tam_cm)+" cm"+(R.d.t_tam?" ("+R.d.t_tam+")":"")});return}if(["medico","crm","rqe"].includes(f.id))return;const v=val(f);if(!v||v==="Não se aplica")return;if(/_obs$/.test(f.id)||f.id==="conclusao")lines.push({label:f.id==="conclusao"?"Conclusão":f.label,text:v,block:1});else lines.push({label:f.label,text:v})});
+  if(lines.length)out.push({id:sec.id,title:sec.id==="rtu"?"Checklist RTU de bexiga (MSKCC, Herr e Anderson; complementos JSUO)":secTitle(sec),lines})});
  return out}
 function identLines(){const d=R.d,a=[];if(d.nome)a.push(["Paciente",d.nome]);const id=[];if(d.idade)id.push(d.idade+" anos");if(d.sexo)id.push(d.sexo.toLowerCase());if(id.length)a.push(["Idade / sexo",id.join(", ")]);if(d.nasc)a.push(["Nascimento",fmtDate(d.nasc)]);if(d.prontuario)a.push(["Prontuário",d.prontuario]);if(d.convenio)a.push(["Convênio",d.convenio]);if(d.data)a.push(["Data do exame",fmtDate(d.data)]);if(d.local)a.push(["Local",d.local]);if(d.solicitante)a.push(["Solicitante",d.solicitante]);return a}
+const docTitle=()=>MODES[R.mode].title;
+const patientTag=()=>[R.d.nome||"Paciente sem nome",R.d.prontuario?"Pront. "+R.d.prontuario:"",R.d.data?"Exame "+fmtDate(R.d.data):""].filter(Boolean).join(" · ");
+const statusLine=()=>locked()?"Laudo finalizado"+(R.finalizedAt?" em "+fmtDateTime(R.finalizedAt):""):"RASCUNHO – laudo não finalizado";
+const signLine=()=>[R.d.crm?"CRM "+R.d.crm:"",R.d.rqe?"RQE "+R.d.rqe:""].filter(Boolean).join(" · ");
 function plainText(){
- const t=["LAUDO DE CISTOSCOPIA",""];identLines().forEach(([k,v])=>t.push(k+": "+v));
- reportSections().forEach(s=>{t.push("",s.title.toUpperCase());s.lines.forEach(l=>t.push(typeof l==="string"?"- "+l:(l.label+": "+l.text)))});
+ const t=[docTitle().toUpperCase(),""];identLines().forEach(([k,v])=>t.push(k+": "+v));
+ reportSections().forEach(s=>{t.push("",s.title.toUpperCase());s.lines.forEach(l=>t.push(typeof l==="string"?"- "+l:l.num?l.num+". "+l.text:(l.label+": "+l.text)))});
  const nE=R.photos.filter(isEndo).length,nF=R.photos.length-nE;
- if(nE)t.push("","Imagens endoscópicas: "+nE+(nE>1?" figuras":" figura")+".");R.photos.filter(isEndo).forEach((p,j)=>{if(p.legenda)t.push("Figura "+(j+1)+": "+p.legenda)});
+ if(nE)t.push("","Imagens endoscópicas: "+nE+(nE>1?" figuras":" figura")+".");R.photos.filter(isEndo).forEach((p,j)=>{if(p.legenda||p.lesao)t.push("Figura "+(j+1)+(p.lesao?" (lesão "+p.lesao+")":"")+(p.legenda?": "+p.legenda:""))});
  if(nF)t.push("","Anexo: "+nF+" foto(s) da ficha manual.");
- if(R.d.medico||R.d.crm)t.push("","Dr(a). "+(R.d.medico||"")+(R.d.crm?" · CRM "+R.d.crm:""));
+ if(R.d.medico||R.d.crm)t.push("","Dr(a). "+(R.d.medico||"")+(signLine()?" · "+signLine():""));
+ t.push("",statusLine());
  return t.join("\n")}
-function autoConclusion(){
- const d=R.d,male=d.sexo!=="Feminino",ab=[];
- const isAb=(f)=>{const v=d[f.id];if(!f.normal||v==null||v===""||(Array.isArray(v)&&!v.length))return false;return Array.isArray(f.normal)?!(Array.isArray(v)&&v.every(x=>f.normal.includes(x))):v!==f.normal};
- if(d.ur_ant==="Estenose")ab.push("Estenose de uretra "+(d.est_local?d.est_local.toLowerCase():"anterior")+(d.est_ext?" com cerca de "+d.est_ext+" cm":"")+(d.est_transp==="Não"?", não transposta pelo aparelho":""));
- ALLF.forEach(f=>{if(f.nofill||f.rtu&&d.rtu!=="Sim")return;if(f.show&&!f.show(d))return;if(["ur_ant","md_pos","me_pos","md_forma","me_forma","md_efl","me_efl","intercorr","loja"].includes(f.id))return;if(f.male&&!male)return;if(!isAb(f))return;const v=d[f.id];
-  const txt=Array.isArray(v)?f.label+": "+v.join(", ").toLowerCase():f.label+": "+String(v).toLowerCase();ab.push(f.id==="trab"?"Trabeculação vesical "+v.toLowerCase():txt)});
- if(male&&d.loja&&d.loja!=="Não se aplica")ab.push("Loja prostática "+d.loja.toLowerCase());
- [["d","direito"],["e","esquerdo"]].forEach(([s,n])=>{const x=[];["pos","forma","efl"].forEach(k=>{const f=FMAP["m"+s+"_"+k];if(isAb(f))x.push(d[f.id].toLowerCase())});if(x.length)ab.push("Meato ureteral "+n+": "+x.join(", "))});
- R.lesions.forEach((L,i)=>ab.push(lesionText(L,i).replace(/^Lesão/,"Lesão vesical")));
- if(!ab.length)return"Cistoscopia sem alterações significativas."+(d.intercorr&&d.intercorr!=="Sem intercorrências"?" "+d.intercorr+".":"");
- return ab.map(x=>x.charAt(0).toUpperCase()+x.slice(1)+".").join("\n")+(d.intercorr&&d.intercorr!=="Sem intercorrências"?"\nIntercorrência: "+d.intercorr.toLowerCase()+".":"")}
 
-/* ---------- normal fill ---------- */
-$("#btnNormal").addEventListener("click",()=>{ALLF.forEach(f=>{if(f.normal&&!f.nofill)R.d[f.id]=Array.isArray(f.normal)?[...f.normal]:f.normal});R.noLesions=true;R.lesions=[];if(!R.d.conclusao)R.d.conclusao="Cistoscopia sem alterações significativas.";changed(true);toast("Achados normais preenchidos. Ajuste o que for diferente.")});
+/* ---------- findings: abnormal vs missing, used by conclusion and review ---------- */
+const ESSENTIAL=[
+ ["Uretra",d=>filled(d.ur_ant)||filled(d.ur_post)],
+ ["Próstata",d=>!male()||filled(d.lobos_lat)||(filled(d.loja)&&d.loja!=="Não se aplica")],
+ ["Colo vesical",d=>filled(d.colo)],
+ ["Inspeção vesical (completa ou incompleta)",d=>filled(d.inspecao)],
+ ["Mucosa vesical",d=>filled(d.mucosa)],
+ ["Lesões vesicais (presença ou ausência)",()=>R.lesions.length>0||R.noLesions],
+ ["Meato ureteral direito",d=>filled(d.md_pos)||filled(d.md_forma)||filled(d.md_efl)],
+ ["Meato ureteral esquerdo",d=>filled(d.me_pos)||filled(d.me_forma)||filled(d.me_efl)]];
+function isAb(f){const v=R.d[f.id];if(!f.normal||v==null||v===""||(Array.isArray(v)&&!v.length))return false;return Array.isArray(f.normal)?!(Array.isArray(v)&&v.every(x=>f.normal.includes(x))):v!==f.normal}
+const CUSTOM_AB=["ur_ant","md_pos","me_pos","md_forma","me_forma","md_efl","me_efl","intercorr","loja","inspecao","cis_susp","cis_local","cicatriz","t_intra"];
+function findings(){
+ const d=R.d,ab=[];
+ if(d.inspecao==="Incompleta")ab.push("Inspeção vesical incompleta"+(d.insp_falta?" ("+d.insp_falta+")":""));
+ if(d.ur_ant==="Estenose")ab.push("Estenose de uretra "+(d.est_local?d.est_local.toLowerCase():"anterior")+(d.est_ext?" com cerca de "+dec(d.est_ext)+" cm":"")+(d.est_transp==="Não"?", não transposta pelo aparelho":""));
+ else if(isAb(FMAP.ur_ant))ab.push("Uretra anterior: "+d.ur_ant.toLowerCase());
+ ALLF.forEach(f=>{if(f.nofill||CUSTOM_AB.includes(f.id)||!vis(f)||!isAb(f))return;const v=d[f.id];
+  ab.push(f.id==="trab"?"Trabeculação vesical "+v.toLowerCase():Array.isArray(v)?f.label+": "+v.join(", ").toLowerCase():f.label+": "+String(v).toLowerCase())});
+ if(male()&&d.loja&&d.loja!=="Não se aplica")ab.push("Loja prostática "+d.loja.toLowerCase());
+ if(vis(FMAP.cicatriz)&&isAb(FMAP.cicatriz))ab.push(d.cicatriz+(d.cicatriz_local?" em "+d.cicatriz_local:""));
+ if(d.cis_susp==="Sim")ab.push("Áreas suspeitas de carcinoma in situ"+(Array.isArray(d.cis_local)&&d.cis_local.length?" em "+d.cis_local.join(", ").toLowerCase():""));
+ [["d","direito"],["e","esquerdo"]].forEach(([s,n])=>{const x=[];["pos","forma","efl"].forEach(k=>{const f=FMAP["m"+s+"_"+k];if(isAb(f))x.push(d[f.id].toLowerCase())});if(x.length)ab.push("Meato ureteral "+n+": "+x.join(", "))});
+ R.lesions.forEach((L,i)=>ab.push((R.lesions.length>1?"("+(i+1)+") ":"")+lesionText(L,i).replace(/^Lesão/,"Lesão vesical")));
+ if(R.mode==="rtu"&&d.t_intra&&d.t_intra!=="Nenhuma")ab.push("Intercorrência intraoperatória: "+d.t_intra.toLowerCase());
+ const missing=ESSENTIAL.filter(([,t])=>!t(d)).map(([l])=>l);
+ return{ab,missing}}
+function autoConclusion(){
+ const d=R.d,{ab,missing}=findings();const out=[];
+ if(R.mode==="vig"&&d.comp_res&&!/^Primeiro|não disponível/.test(d.comp_res))out.push("Em relação ao exame anterior: "+d.comp_res.toLowerCase()+".");
+ ab.forEach(x=>out.push(x.charAt(0).toUpperCase()+x.slice(1)+"."));
+ if(!ab.length&&!missing.length)out.push(R.mode==="vig"?"Cistoscopia de vigilância sem evidência de recidiva tumoral.":R.mode==="rtu"?"Sem lesões vesicais identificadas.":"Cistoscopia sem alterações significativas.");
+ if(missing.length)out.push("Registro incompleto: não documentado(s) "+missing.join(", ").toLowerCase()+". Complete o registro antes de concluir.");
+ if(d.intercorr&&d.intercorr!=="Sem intercorrências")out.push("Intercorrência: "+d.intercorr.toLowerCase()+".");
+ return out.join("\n")}
+/* signature of the findings, to detect a conclusion written before the findings changed */
+const SIG_SKIP=new Set(["conclusao","conduta","conduta_obs","medico","crm","rqe","nome","nasc","idade","prontuario","convenio","local","solicitante","data","indicacao_obs","antec_obs"]);
+function findSig(){const d={};Object.keys(R.d).sort().forEach(k=>{if(!SIG_SKIP.has(k))d[k]=R.d[k]});const s=JSON.stringify([R.mode,d,R.noLesions,R.lesions.map(L=>{const c=Object.assign({},L);delete c.pos;delete c.obs;return c})]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+function concIssues(){const c=(R.d.conclusao||"").trim(),o=[];if(!c)return o;const{ab}=findings();
+ if(R.concSig&&R.concSig!==findSig())o.push("Os achados foram alterados depois que a conclusão foi escrita. Revise a conclusão.");
+ const saysNormal=/sem altera[cç][oõ]es|sem evid[eê]ncia de recid|dentro da normalidade|^(exame|cistoscopia) normal/im.test(c);
+ if(saysNormal&&ab.length)o.push("Conclusão incompatível com os achados: descreve exame normal, mas há "+ab.length+" achado(s) alterado(s).");
+ const les=R.lesions.filter(L=>L.aspecto!=="Cicatriz de RTU prévia");
+ if(les.length&&!/les[aã]o|les[oõ]es|tumor|neoplas|papil|vegeta/i.test(c))o.push("A conclusão não menciona as lesões registradas no mapa.");
+ return o}
+function updConcWarn(){const w=document.getElementById("concWarn");if(!w)return;w.replaceChildren();const iss=concIssues();
+ if(iss.length){iss.forEach(t=>w.append(el("span",{},t)));if(!locked())w.append(el("button",{type:"button",class:"btn",onclick:()=>setConclusion()},"Atualizar a partir dos achados"))}}
+
+/* ---------- normal fill (asks before replacing anything) ---------- */
+$("#btnNormal").addEventListener("click",()=>{
+ const targets=ALLF.filter(f=>f.normal&&!f.nofill&&vis(f));
+ const conflicts=targets.filter(f=>{const v=R.d[f.id];return filled(v)&&JSON.stringify(v)!==JSON.stringify(f.normal)});
+ const apply=(onlyEmpty)=>{targets.forEach(f=>{if(onlyEmpty&&filled(R.d[f.id]))return;R.d[f.id]=Array.isArray(f.normal)?[...f.normal]:f.normal});
+  if(!onlyEmpty){R.lesions=[];R.noLesions=true}else if(!R.lesions.length)R.noLesions=true;
+  if(!filled(R.d.conclusao)){R.d.conclusao=autoConclusion();R.concSig=findSig()}
+  changed(true);toast(onlyEmpty?"Campos vazios preenchidos como normais. Achados já registrados foram mantidos.":"Achados normais preenchidos. Ajuste o que for diferente.")};
+ if(!conflicts.length&&!R.lesions.length){apply(false);return}
+ const items=[];if(R.lesions.length)items.push(R.lesions.length+" lesão(ões) registrada(s) no mapa");conflicts.forEach(f=>items.push(f.label+": "+(Array.isArray(R.d[f.id])?R.d[f.id].join(", "):R.d[f.id])));
+ dlg({title:"Já existem achados registrados",body:el("div",{},el("p",{},"Substituir tudo apagaria:"),el("ul",{style:"margin:6px 0 0;padding-left:20px;font-size:14px"},items.map(t=>el("li",{},t)))),
+  buttons:[{label:"Cancelar",value:null},{label:"Substituir tudo",value:"all",cls:"danger"},{label:"Preencher só os vazios",value:"empty",cls:"primary"}]}).then(v=>{if(v==="all")apply(false);else if(v==="empty")apply(true)})});
+
+/* ---------- review before emitting ---------- */
+function reviewItems(){const d=R.d,o=[];const ok=(t)=>o.push([true,t]),bad=(t)=>o.push([false,t]);
+ (d.nome&&d.data)?ok("Identificação do paciente preenchida"):bad("Identificação incompleta: "+[!d.nome&&"nome",!d.data&&"data do exame"].filter(Boolean).join(" e "));
+ (d.medico&&d.crm)?ok("Médico responsável identificado"):bad("Médico responsável sem "+[!d.medico&&"nome",!d.crm&&"CRM"].filter(Boolean).join(" e "));
+ const{missing}=findings();
+ missing.forEach(m=>bad("Não documentado: "+m.charAt(0).toLowerCase()+m.slice(1)));
+ if(d.inspecao==="Incompleta")d.insp_falta?ok("Inspeção vesical incompleta, com motivo registrado"):bad("Inspeção vesical incompleta sem as regiões e o motivo");
+ R.lesions.forEach((L,i)=>{if(!L.local)bad("Lesão "+(i+1)+" sem localização");if(!L.tamanho&&L.aspecto!=="Cicatriz de RTU prévia")bad("Lesão "+(i+1)+" sem dimensão registrada");if(!L.aspecto)bad("Lesão "+(i+1)+" sem aspecto")});
+ if(!filled(d.conclusao))bad("Conclusão não preenchida");else{const iss=concIssues();iss.length?iss.forEach(t=>bad(t.replace(/ Revise a conclusão\.$/,"").replace(/:.*$/,""))):ok("Conclusão compatível com os achados")}
+ if(!filled(d.conduta)&&!filled(d.conduta_obs))bad("Conduta não registrada");
+ if(R.mode==="rtu"){const it=rtuItems(),k=it.filter(f=>filled(d[f.id])).length;k===it.length?ok("Checklist de RTU completo (13 itens)"):bad("Checklist de RTU: "+(it.length-k)+" de "+it.length+" itens sem resposta");
+  if(hasBiopsy()||d.t_biop==="Sim"){R.frascos.some(F=>F.desc)?ok("Frascos para anatomopatológico identificados"):bad("Nenhum frasco para anatomopatológico identificado")}}
+ if(R.mode==="vig"&&!filled(d.comp_res))bad("Comparação com o exame anterior não registrada");
+ return o}
+function review(actionLabel){return new Promise(res=>{
+ if(locked()){res("final");return}
+ const items=reviewItems();const pend=items.filter(x=>!x[0]).length;
+ const ack=el("input",{type:"checkbox",id:"ackPend"});
+ const body=el("div",{style:"display:flex;flex-direction:column;gap:12px"},
+  el("ul",{class:"rev"},items.map(([k,t])=>el("li",{class:k?"ok":"bad"},el("i",{"aria-hidden":"true"},k?"✓":"!"),el("span",{},(k?"":"Pendência: ")+t)))),
+  pend?el("label",{class:"ackrow",for:"ackPend"},ack,el("span",{},"Revisei as pendências. O exame está documentado como incompleto de forma justificada e quero emitir assim mesmo.")):el("p",{class:"note"},"Nenhuma pendência encontrada. Finalizar bloqueia a edição; para alterar depois, é preciso reabrir o laudo."));
+ dlg({title:pend?"Revisão do laudo · "+pend+" pendência(s)":"Revisão do laudo",body,
+  buttons:[{label:pend?"Voltar e revisar":"Cancelar",value:null},{label:actionLabel+" como rascunho",value:"draft",needs:pend?ack:null},{label:"Finalizar e "+actionLabel.charAt(0).toLowerCase()+actionLabel.slice(1),value:"final",cls:"primary",needs:pend?ack:null}]}).then(res)})}
+async function emit(kind){
+ await flush();
+ const label={pdf:"Gerar PDF",print:"Imprimir",copy:"Copiar"}[kind];
+ const r=await review(label);if(!r)return;
+ if(r==="final"&&!locked()){R.status="finalizado";R.finalizedAt=Date.now();R.finalSig=findSig();changed(true);await flush()}
+ if(kind==="pdf"){toast("Gerando PDF…");const doc=await makePdf();if(!doc){if(!IN_ARTIFACT){printNow();return}toast("Não foi possível carregar o gerador de PDF.");return}await offerFile(fileBase()+".pdf",doc.output("blob"))}
+ else if(kind==="print")printNow();
+ else copyText()}
 
 /* ---------- PDF ---------- */
+function drawMapPdf(doc,x0,y0,w){const s=w/MAP.W;const P=(p)=>[x0+p[0]*s,y0+p[1]*s];
+ const poly=(pts,style)=>{const a=pts.map(P);const d=[];for(let i=1;i<a.length;i++)d.push([a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]]);doc.lines(d,a[0][0],a[0][1],[1,1],style,true)};
+ doc.setLineWidth(.6);doc.setDrawColor(169,103,92);doc.setFillColor(251,231,223);poly(OUTLINE,"FD");
+ doc.setLineWidth(.25);doc.setFillColor(232,180,164);poly(TRI,"FD");
+ if(doc.setLineDashPattern)doc.setLineDashPattern([1,1],0);doc.setLineWidth(.2);
+ dashLines().forEach(l=>{const a=P(l[0]),b=P(l[1]);doc.line(a[0],a[1],b[0],b[1])});
+ if(doc.setLineDashPattern)doc.setLineDashPattern([],0);
+ doc.setFillColor(169,103,92);[MAP.MD,MAP.ME].forEach(m=>{const p=P(m);doc.circle(p[0],p[1],5*s,"F")});
+ doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.setTextColor(122,75,67);
+ MAP_LABELS.forEach(([t,x,y])=>{const p=P([x,y]);doc.text(t,p[0],p[1],{align:"center"})});
+ const pos=markerPositions();doc.setFont("helvetica","bold");doc.setFontSize(7.5);
+ R.lesions.forEach((L,i)=>{const p=P(pos[i]);doc.setFillColor(178,58,58);doc.setDrawColor(L.indice?20:255);doc.setLineWidth(.6);doc.circle(p[0],p[1],9*s,"FD");doc.setTextColor(255);doc.text(String(i+1),p[0],p[1]+1.05,{align:"center"})});
+ doc.setTextColor(20);doc.setDrawColor(200)}
 async function makePdf(){
  const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
- const doc=new J({unit:"mm",format:"a4"});const W=210,H=297,M=18,CW=W-2*M;let y=M;
- const ensure=h=>{if(y+h>H-M){doc.addPage();y=M}};
+ const st=settings();
+ const doc=new J({unit:"mm",format:"a4"});
+ /* standard PDF fonts only cover Latin-1/WinAnsi: replace symbols they cannot draw */
+ const clean=t=>Array.isArray(t)?t.map(clean):typeof t==="string"?t.replace(/≤/g,"<=").replace(/≥/g,">=").replace(/[^\x00-\xff–—‘’“”•…€]/g,"?"):t;
+ const _text=doc.text.bind(doc),_split=doc.splitTextToSize.bind(doc),_tw=doc.getTextWidth.bind(doc);
+ doc.text=(t,...a)=>_text(clean(t),...a);doc.splitTextToSize=(t,...a)=>_split(clean(t),...a);doc.getTextWidth=t=>_tw(clean(t));const W=210,H=297,M=18,CW=W-2*M,BOT=H-M-6;let y=M;
+ const ensure=h=>{if(y+h>BOT){doc.addPage();y=M+4}};
  const accent=[31,94,140];
- doc.setFont("helvetica","bold");doc.setFontSize(16);doc.setTextColor(...accent);doc.text("Laudo de Cistoscopia",M,y+4);
- doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(90);
- const right=[R.d.local,R.d.data?fmtDate(R.d.data):""].filter(Boolean).join("  ·  ");if(right)doc.text(right,W-M,y+4,{align:"right"});
- y+=9;doc.setDrawColor(...accent);doc.setLineWidth(.6);doc.line(M,y,W-M,y);y+=6;
- doc.setTextColor(20);doc.setFontSize(10);
- const il=identLines().filter(([k])=>k!=="Data do exame"&&k!=="Local");const colW=CW/2;
- for(let i=0;i<il.length;i+=2){ensure(6);[il[i],il[i+1]].forEach((p,j)=>{if(!p)return;const x=M+j*colW;doc.setFont("helvetica","bold");doc.text(p[0]+":",x,y);const lw=doc.getTextWidth(p[0]+": ");doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(p[1],colW-lw-2)[0],x+lw,y)});y+=5.5}
+ /* header: logo + institution (or CystoReport), exam date/place */
+ let hx=M;
+ if(st.logo){try{const dm=await dimOf(st.logo);const hh=12,ww=Math.min(36,dm[0]/dm[1]*hh);doc.addImage(st.logo,st.logo.startsWith("data:image/png")?"PNG":"JPEG",M,y-2,ww,hh);hx=M+ww+4}catch(e){}}
+ doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(...accent);doc.text(doc.splitTextToSize(st.inst||"CystoReport",110)[0],hx,y+3);
+ doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110);doc.text(doc.splitTextToSize((st.inst2||"Documentação endoscópica urológica").toUpperCase(),110)[0],hx,y+8);
+ doc.setFontSize(9);doc.setTextColor(90);const right=[R.d.local,R.d.data?fmtDate(R.d.data):""].filter(Boolean);right.forEach((t,i)=>doc.text(doc.splitTextToSize(t,60)[0],W-M,y+3+i*4.5,{align:"right"}));
+ y+=12;doc.setDrawColor(...accent);doc.setLineWidth(.6);doc.line(M,y,W-M,y);y+=7;
+ doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(20);doc.text(docTitle(),M,y);
+ if(!locked()){doc.setFontSize(9);doc.setTextColor(166,70,31);doc.text("RASCUNHO",W-M,y,{align:"right"})}
+ y+=7;
+ /* identification: full name on its own line, wrapped; others in two columns, wrapped */
+ doc.setFontSize(10);doc.setTextColor(20);
+ const lab=(k,v,x,w)=>{doc.setFont("helvetica","bold");const kw=doc.getTextWidth(k+": ");doc.text(k+":",x,y);doc.setFont("helvetica","normal");const lines=doc.splitTextToSize(v,w-kw-1);doc.text(lines,x+kw,y);return lines.length};
+ const il=identLines().filter(([k])=>k!=="Data do exame"&&k!=="Local");
+ const nm=il.find(([k])=>k==="Paciente");if(nm){const n=doc.splitTextToSize(nm[1],CW-22).length;ensure(n*4.8);lab(nm[0],nm[1],M,CW);y+=n*4.8+0.8}
+ const rest=il.filter(([k])=>k!=="Paciente");const colW=CW/2;
+ for(let i=0;i<rest.length;i+=2){const pair=[rest[i],rest[i+1]].filter(Boolean);doc.setFont("helvetica","normal");const hgt=Math.max(...pair.map(p=>{doc.setFont("helvetica","bold");const kw=doc.getTextWidth(p[0]+": ");doc.setFont("helvetica","normal");return doc.splitTextToSize(p[1],colW-kw-3).length}));ensure(hgt*4.6);pair.forEach((p,j)=>lab(p[0],p[1],M+j*colW,colW-2));y+=hgt*4.6+0.9}
  y+=2;
- reportSections().forEach(s=>{
-  ensure(14);y+=3;doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...accent);doc.text(s.title.toUpperCase(),M,y);y+=1.6;doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(M,y,W-M,y);y+=4.6;
-  doc.setFontSize(10);doc.setTextColor(20);
-  s.lines.forEach(l=>{
-   if(typeof l==="string"){const w=doc.splitTextToSize("• "+l,CW-2);ensure(w.length*4.6);doc.setFont("helvetica","normal");doc.text(w,M+1,y);y+=w.length*4.6+.8;return}
-   if(l.block){const w=doc.splitTextToSize(l.text,CW);ensure(5+w.length*4.6);doc.setFont("helvetica","bold");doc.text(l.label+":",M,y);y+=4.8;doc.setFont(l.label==="Conclusão"?"helvetica":"helvetica","normal");doc.text(w,M,y);y+=w.length*4.6+1;return}
-   doc.setFont("helvetica","bold");const lab=l.label+": ";const full=doc.getTextWidth(lab);if(full>CW*.5){const w=doc.splitTextToSize(l.text,CW-6);ensure(4.8+w.length*4.6);doc.text(lab,M,y);y+=4.8;doc.setFont("helvetica","normal");doc.text(w,M+6,y);y+=w.length*4.6+.8;return}const lw=full;doc.setFont("helvetica","normal");const w=doc.splitTextToSize(l.text,CW-lw);ensure(w.length*4.6);doc.setFont("helvetica","bold");doc.text(lab,M,y);doc.setFont("helvetica","normal");doc.text(w,M+lw,y);y+=w.length*4.6+.8})});
  const endoP=R.photos.filter(isEndo),fichaP=R.photos.filter(p=>!isEndo(p));
+ reportSections().forEach(s=>{
+  ensure(s.id==="lesoes"&&R.lesions.length?14+62:14);y+=3;doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(...accent);doc.text(s.title.toUpperCase(),M,y);y+=1.6;doc.setDrawColor(200);doc.setLineWidth(.2);doc.line(M,y,W-M,y);y+=4.6;
+  doc.setFontSize(10);doc.setTextColor(20);
+  if(s.id==="lesoes"&&R.lesions.length){
+   /* bladder map with numbered lesions next to the legend */
+   const mw=58,mh=mw;doc.setFont("helvetica","normal");doc.setFontSize(9.5);
+   const lx=M+mw+6,lw=CW-mw-6;const blocks=s.lines.map(l=>doc.splitTextToSize(l.num?l.num+". "+l.text:String(l),lw));const lh=blocks.reduce((a,b)=>a+b.length*4.3+1.5,0);
+   ensure(Math.min(Math.max(mh,lh),BOT-M-10));const y0=y;drawMapPdf(doc,M,y0-2,mw);
+   doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20);let ly=y0+2;
+   blocks.forEach((b,i)=>{if(ly+b.length*4.3>BOT){doc.addPage();ly=M+4}doc.setFont("helvetica","bold");doc.text(b[0].split(".")[0]+".",lx,ly);doc.setFont("helvetica","normal");doc.text([b[0].replace(/^\d+\.\s*/,"")].concat(b.slice(1)),lx+5,ly);ly+=b.length*4.3+1.5});
+   doc.setFontSize(7.5);doc.setTextColor(110);doc.text("Vista frontal: direita do paciente à esquerda.",M,y0+mh+1);
+   y=Math.max(y0+mh+4,ly)+1;doc.setFontSize(10);doc.setTextColor(20);return}
+  s.lines.forEach(l=>{
+   if(typeof l==="string"||l.num){const w=doc.splitTextToSize((l.num?l.num+". ":"• ")+(l.text||l),CW-2);ensure(w.length*4.6);doc.setFont("helvetica","normal");doc.text(w,M+1,y);y+=w.length*4.6+.8;return}
+   if(l.block){const w=doc.splitTextToSize(l.text,CW);ensure(5+w.length*4.6);doc.setFont("helvetica","bold");doc.text(l.label+":",M,y);y+=4.8;doc.setFont("helvetica","normal");doc.text(w,M,y);y+=w.length*4.6+1;return}
+   doc.setFont("helvetica","bold");const lb=l.label+": ";const full=doc.getTextWidth(lb);if(full>CW*.5){const w=doc.splitTextToSize(l.text,CW-6);ensure(4.8+w.length*4.6);doc.text(lb,M,y);y+=4.8;doc.setFont("helvetica","normal");doc.text(w,M+6,y);y+=w.length*4.6+.8;return}doc.setFont("helvetica","normal");const w=doc.splitTextToSize(l.text,CW-full);ensure(w.length*4.6);doc.setFont("helvetica","bold");doc.text(lb,M,y);doc.setFont("helvetica","normal");doc.text(w,M+full,y);y+=w.length*4.6+.8})});
  const notes=[];if(endoP.length)notes.push(endoP.length+" imagem(ns) endoscópica(s)");if(fichaP.length)notes.push(fichaP.length+" foto(s) da ficha manual");
- if(notes.length){ensure(8);y+=3;doc.setFontSize(9);doc.setTextColor(90);doc.text("Anexos nas páginas seguintes: "+notes.join(" e ")+".",M,y);y+=4}
- ensure(26);y=Math.max(y+16,y);doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(W/2-40,y,W/2+40,y);y+=4.5;doc.setFontSize(10);doc.setTextColor(20);doc.setFont("helvetica","bold");doc.text(R.d.medico?"Dr(a). "+R.d.medico:"Médico executor",W/2,y,{align:"center"});if(R.d.crm){y+=4.5;doc.setFont("helvetica","normal");doc.text("CRM "+R.d.crm,W/2,y,{align:"center"})}
- const dimOf=src=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([4,3]);im.src=src});
- for(let i=0;i<endoP.length;i++){const p=endoP[i];const slot=i%2;if(!slot){doc.addPage();doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text("Imagens endoscópicas"+(R.d.nome?" · "+R.d.nome:""),M,M)}
-  const top=M+6+slot*((H-2*M-6)/2),boxH=(H-2*M-6)/2-14;const dim=await dimOf(p.src);const k=Math.min(CW/dim[0],boxH/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",M+(CW-w)/2,top,w,h);
-  doc.setFontSize(9.5);doc.setTextColor(20);const cap=doc.splitTextToSize("Figura "+(i+1)+(p.legenda?" – "+p.legenda:""),CW);doc.text(cap,W/2,top+h+5,{align:"center"})}
- for(let i=0;i<fichaP.length;i++){const p=fichaP[i];doc.addPage();doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text("Anexo "+(i+1)+" · Ficha manual"+(R.d.nome?" · "+R.d.nome:""),M,M);
-  const dim=await dimOf(p.src);
-  const maxW=CW,maxH=H-2*M-8;const k=Math.min(maxW/dim[0],maxH/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",M+(maxW-w)/2,M+5,w,h)}
- const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text("Página "+i+" de "+pages,W-M,H-8,{align:"right"})}
+ if(notes.length){ensure(8);y+=3;doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text("Anexos nas páginas seguintes: "+notes.join(" e ")+".",M,y);y+=4}
+ ensure(30);y+=16;doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(W/2-40,y,W/2+40,y);y+=4.5;doc.setFontSize(10);doc.setTextColor(20);doc.setFont("helvetica","bold");doc.text(R.d.medico?"Dr(a). "+R.d.medico:"Médico responsável",W/2,y,{align:"center"});
+ if(signLine()){y+=4.5;doc.setFont("helvetica","normal");doc.text(signLine(),W/2,y,{align:"center"})}
+ y+=5;doc.setFont("helvetica","normal");doc.setFontSize(8.5);if(locked())doc.setTextColor(90);else doc.setTextColor(166,70,31);doc.text(statusLine(),W/2,y,{align:"center"});doc.setTextColor(20);
+ /* endoscopic images: 1, 2 or 4 per page */
+ const per=[1,2,4].includes(R.photoLayout)?R.photoLayout:2;const cols=per===4?2:1,rows=per===1?1:2;const top0=M+6;const cellW=(CW-(cols-1)*6)/cols,cellH=(BOT-top0-(rows-1)*4)/rows;
+ for(let i=0;i<endoP.length;i++){const p=endoP[i];const slot=i%per;if(!slot){doc.addPage();doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text("Imagens endoscópicas",M,M)}
+  const cx=M+(slot%cols)*(cellW+6),cy=top0+Math.floor(slot/cols)*(cellH+4);const capT="Figura "+(i+1)+(p.lesao?" · Lesão "+p.lesao:"")+(p.legenda?" – "+p.legenda:"");doc.setFontSize(per===4?8.5:9.5);const cap=doc.splitTextToSize(capT,cellW);const capH=cap.length*4+3;
+  const dim=await dimOf(p.src);const k=Math.min(cellW/dim[0],(cellH-capH)/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",cx+(cellW-w)/2,cy,w,h);
+  doc.setTextColor(20);doc.text(cap,cx+cellW/2,cy+h+4,{align:"center"})}
+ for(let i=0;i<fichaP.length;i++){const p=fichaP[i];doc.addPage();doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text("Anexo "+(i+1)+" · Ficha manual",M,M);
+  const dim=await dimOf(p.src);const maxW=CW,maxH=BOT-M-6;const k=Math.min(maxW/dim[0],maxH/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",M+(maxW-w)/2,M+4,w,h)}
+ /* footer on every page: patient identification, status and page number */
+ const pages=doc.getNumberOfPages();const tag=patientTag();
+ for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(210);doc.setLineWidth(.2);doc.line(M,H-12,W-M,H-12);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(90);
+  doc.text(doc.splitTextToSize(tag,CW-30)[0],M,H-8);doc.text("Página "+i+" de "+pages,W-M,H-8,{align:"right"});
+  doc.setTextColor(locked()?140:166,locked()?140:70,locked()?140:31);doc.text("CystoReport · "+statusLine(),M,H-4.5)}
  return doc}
-function fileBase(){const n=(R.d.nome||"paciente").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase();return"cistoscopia-"+n+"-"+(R.d.data||today())}
+const dimOf=src=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([4,3]);im.src=src});
+function fileBase(){const n=(R.d.nome||"paciente").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase();return({diag:"cistoscopia",vig:"cistoscopia-vigilancia",rtu:"rtu-bexiga"})[R.mode]+"-"+n+"-"+(R.d.data||today())+(locked()?"":"-rascunho")}
 async function offerFile(filename,data){
  if(IN_ARTIFACT){const dl=await window.claude.use("downloads").catch(()=>null);if(!dl){toast("Este visualizador não permite baixar arquivos. Use \"Copiar texto\".");return false}
   try{await dl.save({filename,data});toast("Arquivo salvo");return true}catch(e){if(e&&e.code!=="declined")toast("Não foi possível salvar o arquivo ("+(e.code||"erro")+").");return false}}
  const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=el("a",{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
-$("#btnPdf").addEventListener("click",async()=>{toast("Gerando PDF…");const doc=await makePdf();if(!doc){if(!IN_ARTIFACT){printNow();return}toast("Não foi possível carregar o gerador de PDF. Verifique a conexão.");return}await offerFile(fileBase()+".pdf",doc.output("blob"))});
-function printNow(){const pa=$("#printArea");pa.replaceChildren(el("h1",{},"Laudo de Cistoscopia"));identLines().forEach(([k,v])=>pa.append(el("p",{},el("b",{},k+": "),v)));reportSections().forEach(s=>{pa.append(el("h4",{},s.title));s.lines.forEach(l=>pa.append(typeof l==="string"?el("p",{},"• "+l):el("p",{},el("b",{},l.label+": "),l.text)))});if(R.d.medico)pa.append(el("p",{style:"margin-top:28pt;text-align:center"},"_______________________________",el("br"),"Dr(a). "+R.d.medico+(R.d.crm?" · CRM "+R.d.crm:"")));R.photos.filter(isEndo).forEach((p,j)=>{pa.append(el("img",{src:p.src,alt:"Imagem endoscópica"}),el("p",{style:"text-align:center"},"Figura "+(j+1)+(p.legenda?" – "+p.legenda:"")))});R.photos.filter(p=>!isEndo(p)).forEach(p=>pa.append(el("img",{src:p.src,alt:"Ficha manual"})));window.print()}
-if(!IN_ARTIFACT){$("#btnPrint").hidden=false;$("#btnPrint").addEventListener("click",printNow)}
-$("#btnCopy").addEventListener("click",()=>{const t=plainText();const fb=()=>{const ta=el("textarea",{style:"position:fixed;top:0;left:0;opacity:0"});ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();toast(ok?"Texto do laudo copiado":"Não foi possível copiar neste aparelho.")};
- try{navigator.clipboard.writeText(t).then(()=>toast("Texto do laudo copiado"),fb)}catch(e){fb()}});
+$("#btnPdf").addEventListener("click",()=>emit("pdf"));
+function printNow(){const pa=$("#printArea");pa.replaceChildren(el("h1",{},docTitle()));
+ if(!locked())pa.append(el("p",{style:"color:#a6461f;font-weight:600"},"RASCUNHO – laudo não finalizado"));
+ identLines().forEach(([k,v])=>pa.append(el("p",{},el("b",{},k+": "),v)));
+ reportSections().forEach(s=>{pa.append(el("h4",{},s.title));
+  if(s.id==="lesoes"&&R.lesions.length){const box=el("div",{class:"pmap"});const m=el("div",{});m.innerHTML=mapSVG();const lg=el("div",{});s.lines.forEach(l=>lg.append(el("p",{},el("b",{},l.num+". "),l.text)));box.append(m,lg);pa.append(box);return}
+  s.lines.forEach(l=>pa.append(typeof l==="string"?el("p",{},"• "+l):l.num?el("p",{},el("b",{},l.num+". "),l.text):el("p",{},el("b",{},l.label+": "),l.text)))});
+ pa.append(el("p",{style:"margin-top:28pt;text-align:center"},"_______________________________",el("br"),R.d.medico?"Dr(a). "+R.d.medico:"Médico responsável",signLine()?el("br"):null,signLine()||null,el("br"),el("small",{},statusLine())));
+ R.photos.filter(isEndo).forEach((p,j)=>{pa.append(el("img",{src:p.src,alt:"Imagem endoscópica"}),el("p",{style:"text-align:center"},"Figura "+(j+1)+(p.lesao?" · Lesão "+p.lesao:"")+(p.legenda?" – "+p.legenda:"")))});
+ R.photos.filter(p=>!isEndo(p)).forEach(p=>pa.append(el("img",{src:p.src,alt:"Ficha manual"})));
+ $("#printFoot").textContent=patientTag()+" · CystoReport · "+statusLine();
+ window.print()}
+if(!IN_ARTIFACT){$("#btnPrint").hidden=false;$("#btnPrint").addEventListener("click",()=>emit("print"))}
+function copyText(){const t=plainText();const fb=()=>{const ta=el("textarea",{style:"position:fixed;top:0;left:0;opacity:0"});ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();toast(ok?"Texto do laudo copiado":"Não foi possível copiar neste aparelho.")};
+ try{navigator.clipboard.writeText(t).then(()=>toast("Texto do laudo copiado"),fb)}catch(e){fb()}}
+$("#btnCopy").addEventListener("click",()=>emit("copy"));
+
+/* ---------- home: modality picker ---------- */
+const ico=p=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=p;return s};
+async function showHome(){await flush();document.body.classList.add("homeview");const h=$("#home");h.replaceChildren(
+ el("h1",{},"CystoReport"),el("p",{class:"sub"},"Documentação endoscópica urológica"),
+ el("h2",{},"Selecione o tipo de procedimento"),
+ ...Object.entries(MODES).map(([k,m])=>el("button",{type:"button",class:"mcard",onclick:()=>startNew(k)},el("span",{class:"ic"},ico(m.icon)),el("span",{class:"tx"},el("b",{},m.name),el("span",{},m.desc)),el("span",{class:"chev","aria-hidden":"true"},"›"))),
+ el("h2",{},"Laudos salvos"),
+ el("button",{type:"button",class:"mcard",onclick:openList},el("span",{class:"ic"},ico('<path d="M4 6h16M4 12h16M4 18h10"/>')),el("span",{class:"tx"},el("b",{},"Histórico de laudos"),el("span",{},"Abrir, buscar, fazer backup ou restaurar.")),el("span",{class:"chev","aria-hidden":"true"},"›")));
+ const last=prefs.last();if(last){const r=(await store.all()).find(x=>x.id===last);if(r){normalize(r);h.insertBefore(el("button",{type:"button",class:"mcard",onclick:()=>load(r)},el("span",{class:"ic"},ico('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>')),el("span",{class:"tx"},el("b",{},"Continuar: "+(r.d.nome||"laudo sem nome")),el("span",{},MODES[r.mode].name+(r.d.data?" · "+fmtDate(r.d.data):"")+" · "+(r.status==="finalizado"?"finalizado":"rascunho"))),el("span",{class:"chev","aria-hidden":"true"},"›")),h.children[2])}}
+ hdr();window.scrollTo(0,0)}
+function startNew(mode){R=blank(mode);document.body.classList.remove("homeview");render();window.scrollTo(0,0);save();toast(MODES[mode].name+": novo laudo")}
+$("#btnMode").addEventListener("click",()=>{if(locked()){toast("Reabra o laudo para trocar a modalidade.");return}
+ dlg({title:"Modalidade do exame",body:el("p",{class:"note"},"Trocar a modalidade muda os campos exibidos. Os dados já digitados são mantidos; campos que não pertencem à nova modalidade saem do laudo."),
+  buttons:[{label:"Cancelar",value:null},...Object.entries(MODES).filter(([k])=>k!==R.mode).map(([k,m])=>({label:m.name,value:k,cls:"primary"}))]}).then(v=>{if(!v)return;R.mode=v;R.d.rtu=v==="rtu"?"Sim":"Não";changed(true)})});
 
 /* ---------- list / new / delete / backup ---------- */
-async function openList(){$("#drawer").hidden=false;await drawList()}
-async function drawList(){const q=($("#q").value||"").toLowerCase();const all=(await store.all()).sort((a,b)=>b.updated-a.updated);const L=$("#list");L.replaceChildren();
+async function openList(){await flush();$("#drawer").hidden=false;await drawList()}
+async function drawList(){const q=($("#q").value||"").toLowerCase();const all=(await store.all()).map(normalize).sort((a,b)=>b.updated-a.updated);const L=$("#list");L.replaceChildren();
  const shown=all.filter(r=>!q||((r.d.nome||"")+" "+(r.d.prontuario||"")).toLowerCase().includes(q));
  if(!shown.length)L.append(el("p",{class:"empty"},all.length?"Nenhum laudo encontrado.":"Nenhum laudo salvo ainda."));
  shown.forEach(r=>L.append(el("div",{class:"item"+(r.id===R.id?" cur":""),role:"button",tabindex:"0",onclick:()=>{load(r);$("#drawer").hidden=true},onkeydown:e=>{if(e.key==="Enter"){load(r);$("#drawer").hidden=true}}},
-  el("div",{class:"t"},el("b",{},r.d.nome||"Sem nome"),el("span",{},[fmtDate(r.d.data),r.d.prontuario,r.photos&&r.photos.length?r.photos.length+" foto(s)":""].filter(Boolean).join(" · "))),
-  el("button",{type:"button",class:"btn ghost danger","aria-label":"Excluir laudo",onclick:e=>{e.stopPropagation();ask(`Excluir o laudo de ${r.d.nome||"paciente sem nome"}? Isso não pode ser desfeito.`,async()=>{await store.del(r.id);if(r.id===R.id){R=blank();render()}drawList()})}},"Excluir"))))}
-function load(r){R=JSON.parse(JSON.stringify(r));R.lesions=R.lesions||[];R.photos=R.photos||[];prefs.setLast(R.id);render();window.scrollTo(0,0)}
+  el("div",{class:"t"},el("b",{},r.d.nome||"Sem nome",el("span",{class:"badge "+(r.status==="finalizado"?"final":"draft")},r.status==="finalizado"?"Finalizado":"Rascunho")),el("span",{},[MODES[r.mode].short,fmtDate(r.d.data),r.d.prontuario,r.photos&&r.photos.length?r.photos.length+" foto(s)":""].filter(Boolean).join(" · "))),
+  el("button",{type:"button",class:"btn ghost danger","aria-label":"Excluir laudo",onclick:e=>{e.stopPropagation();ask(`Excluir o laudo de ${r.d.nome||"paciente sem nome"}? Isso não pode ser desfeito.`,async()=>{await store.del(r.id);if(r.id===R.id){clearTimeout(tmr);tmr=null;R=blank(R.mode);showHome()}drawList()},"Excluir")}},"Excluir"))))}
+async function load(r){await flush();R=normalize(JSON.parse(JSON.stringify(r)));prefs.setLast(R.id);document.body.classList.remove("homeview");render();window.scrollTo(0,0)}
 $("#btnList").addEventListener("click",openList);
 $("#btnCloseList").addEventListener("click",()=>$("#drawer").hidden=true);
 $("#drawer").addEventListener("click",e=>{if(e.target.id==="drawer")$("#drawer").hidden=true});
 $("#q").addEventListener("input",drawList);
-$("#btnNew").addEventListener("click",()=>{R=blank();render();window.scrollTo(0,0);toast("Novo laudo iniciado")});
-$("#btnExport").addEventListener("click",async()=>{const all=await store.all();if(!all.length){toast("Não há laudos para exportar.");return}await offerFile("laudos-cistoscopia-backup-"+today()+".json",JSON.stringify({app:"laudo-cistoscopia",v:1,laudos:all}))});
-$("#btnImport").addEventListener("click",()=>$("#inBackup").click());
-$("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.laudos;if(!Array.isArray(arr))throw 0;let n=0;for(const r of arr){if(r&&r.id&&r.d){await store.put(r);n++}}toast(n+" laudo(s) restaurado(s)");drawList()}catch(err){toast("Arquivo de backup inválido.")}});
+$("#btnNew").addEventListener("click",()=>{showHome()});
 
-/* confirm + toast */
-let onYes=null;
-function ask(msg,fn){$("#confirmMsg").textContent=msg;onYes=fn;$("#confirm").hidden=false;$("#cYes").focus()}
-$("#cNo").addEventListener("click",()=>{$("#confirm").hidden=true;onYes=null});
-$("#cYes").addEventListener("click",()=>{$("#confirm").hidden=true;const f=onYes;onYes=null;f&&f()});
-let tt=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#lightbox").hidden=true;$("#drawer").hidden=true;$("#confirm").hidden=true}});
+/* encrypted backup: AES-GCM 256 with a PBKDF2-SHA256 key from the password */
+const CRYPTO_OK=!!(window.crypto&&crypto.subtle);
+const b64=buf=>{const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pwKey(pw,salt,iter){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encryptJSON(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=310000;const key=await pwKey(pw,salt,iter);const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{app:"cystoreport",v:2,enc:"AES-GCM-256",kdf:"PBKDF2-SHA256",iter,salt:b64(salt),iv:b64(iv),data:b64(ct)}}
+async function decryptJSON(j,pw){const key=await pwKey(pw,unb64(j.salt),j.iter);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.iv)},key,unb64(j.data));return JSON.parse(new TextDecoder().decode(pt))}
+$("#btnExport").addEventListener("click",async()=>{await flush();const all=await store.all();if(!all.length){toast("Não há laudos para exportar.");return}
+ const p1=el("input",{type:"password",autocomplete:"new-password",id:"bk1"}),p2=el("input",{type:"password",autocomplete:"new-password",id:"bk2"}),msg=el("p",{class:"note",style:"color:var(--danger)"});
+ const body=el("div",{style:"display:flex;flex-direction:column;gap:10px"},el("p",{class:"note"},"O arquivo de backup contém dados de pacientes. Com senha, ele é criptografado (AES-256) e só abre neste app com a mesma senha. Sem a senha não há como recuperar o conteúdo."),
+  el("label",{class:"fld",for:"bk1"},"Senha (mínimo 8 caracteres)",p1),el("label",{class:"fld",for:"bk2"},"Repita a senha",p2),msg);
+ if(!CRYPTO_OK)body.append(el("p",{class:"note"},"Este navegador não oferece criptografia nesta página (abra o app por https). Só é possível exportar sem senha."));
+ const v=await dlg({title:"Backup de "+all.length+" laudo(s)",body,buttons:[{label:"Cancelar",value:null},{label:"Exportar sem senha",value:"plain"},{label:"Exportar com senha",value:"enc",cls:"primary",disabled:!CRYPTO_OK,check:()=>{if(p1.value.length<8){msg.textContent="A senha precisa ter pelo menos 8 caracteres.";return false}if(p1.value!==p2.value){msg.textContent="As senhas não conferem.";return false}return true}}]});
+ if(!v)return;const payload={app:"laudo-cistoscopia",v:1,laudos:all};
+ if(v==="plain"){const ok=await new Promise(r=>ask("Exportar sem senha? Qualquer pessoa com acesso ao arquivo poderá ler os dados dos pacientes.",()=>r(true),"Exportar sem senha",()=>r(false)));if(!ok)return;await offerFile("cystoreport-backup-"+today()+".json",JSON.stringify(payload));return}
+ toast("Criptografando…");const enc=await encryptJSON(payload,p1.value);await offerFile("cystoreport-backup-"+today()+".protegido.json",JSON.stringify(enc))});
+$("#btnImport").addEventListener("click",()=>$("#inBackup").click());
+$("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(err){toast("Arquivo de backup inválido.");return}
+ if(j&&j.enc){if(!CRYPTO_OK){toast("Este navegador não consegue abrir backups com senha nesta página.");return}
+  const p=el("input",{type:"password",id:"bkin",autocomplete:"current-password"}),msg=el("p",{class:"note",style:"color:var(--danger)"});let out=null;
+  const v=await dlg({title:"Backup protegido por senha",body:el("div",{style:"display:flex;flex-direction:column;gap:10px"},el("label",{class:"fld",for:"bkin"},"Senha do backup",p),msg),buttons:[{label:"Cancelar",value:null},{label:"Abrir",value:"ok",cls:"primary",check:async()=>{try{out=await decryptJSON(j,p.value);return true}catch(err){msg.textContent="Senha incorreta ou arquivo danificado.";return false}}}]});
+  if(!v||!out)return;j=out}
+ const arr=Array.isArray(j)?j:j&&j.laudos;if(!Array.isArray(arr)){toast("Arquivo de backup inválido.");return}
+ await flush();const cur=new Map((await store.all()).map(r=>[r.id,r]));let n=0,kept=0;
+ for(const r of arr){if(!(r&&r.id&&r.d))continue;const c=cur.get(r.id);if(c&&(c.updated||0)>(r.updated||0)){kept++;continue}await store.put(r);n++}
+ toast(n+" laudo(s) restaurado(s)"+(kept?"; "+kept+" mais recente(s) neste aparelho mantido(s)":""));drawList()});
+
+/* anonymised CSV for quality / research (no name, record number, birth date, place or physician) */
+$("#btnCsv").addEventListener("click",async()=>{await flush();const all=(await store.all()).map(normalize);if(!all.length){toast("Não há laudos para exportar.");return}
+ const it=rtuItems();
+ const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_lesoes","maior_lesao_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao"];
+ const rows=all.map(r=>{const sv=R;R=r;const d=r.d;const L=r.lesions;const mx=Math.max(0,...L.map(x=>num(x.tamanho)).filter(x=>x>0));const pend=reviewItems().filter(x=>!x[0]).length;
+  const row={modalidade:MODES[r.mode].short,status:r.status,ano_mes_exame:(d.data||"").slice(0,7),idade:d.idade||"",sexo:d.sexo||"",indicacao:(d.indicacao||[]).join(" | "),antecedente_tumor:d.hist_tu||"",situacao:d.hist_tipo||"",risco_eau:d.risco||"",meses_desde_ultima_rtu:d.ult_rtu?(monthsBetween(d.ult_rtu,d.data)??""):"",bcg:hasBCG(d)?(d.bcg_status||"sim"):"",comparacao_anterior:d.comp_res||"",inspecao:d.inspecao?(d.inspecao==="Incompleta"?"incompleta":"completa"):"",n_lesoes:L.length,maior_lesao_cm:mx||"",suspeita_cis:d.cis_susp||"",
+   checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend};
+  it.forEach(f=>{row[f.id]=r.mode==="rtu"?(Array.isArray(d[f.id])?d[f.id].join(" | "):d[f.id]||""):""});R=sv;return row});
+ const q=v=>{const s=String(v==null?"":v);return/[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const csv="﻿"+cols.join(";")+"\n"+rows.map(r=>cols.map(c=>q(r[c])).join(";")).join("\n");
+ await offerFile("cystoreport-anonimizado-"+today()+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}))});
+
+/* ---------- settings: PDF header, photo layout, inactivity lock ---------- */
+async function pinHash(pin,salt){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(salt),iterations:150000,hash:"SHA-256"},base,256))}
+$("#btnSettings").addEventListener("click",async()=>{const st=settings();
+ const inst=el("input",{type:"text",id:"stInst",value:st.inst,placeholder:"Ex.: Serviço de Urologia – Hospital X"}),inst2=el("input",{type:"text",id:"stInst2",value:st.inst2,placeholder:"Ex.: endereço, telefone"});
+ let logo=st.logo;const prev=el("div",{class:"quick"});const drawPrev=()=>{prev.replaceChildren(logo?el("img",{src:logo,alt:"Logo",style:"max-height:40px;max-width:140px"}):el("span",{class:"note"},"Sem logo"),el("button",{type:"button",class:"btn",onclick:()=>$("#inLogo").click()},logo?"Trocar logo":"Escolher logo"),logo?el("button",{type:"button",class:"btn ghost danger",onclick:()=>{logo="";drawPrev()}},"Remover"):null)};drawPrev();
+ const onLogo=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{logo=await shrink(f,500,0.9);drawPrev()}catch(err){toast("Não foi possível ler a imagem.")}};$("#inLogo").onchange=onLogo;
+ let lay=st.layout;const seg=el("div",{class:"seg",style:"max-width:240px"});const drawSeg=()=>{seg.replaceChildren(...[1,2,4].map(k=>el("button",{type:"button",class:"chip","aria-pressed":lay===k?"true":"false",onclick:()=>{lay=k;drawSeg()}},String(k))))};drawSeg();
+ const pin=el("input",{type:"password",id:"stPin",inputmode:"numeric",autocomplete:"new-password",placeholder:st.pinHash?"PIN ativo · digite outro para trocar":"4 a 8 dígitos"});
+ const mins=el("select",{id:"stMin"},...[2,5,10,15,30].map(m=>el("option",{value:String(m)},m+" minutos")));mins.value=String(st.lockMin||5);
+ const msg=el("p",{class:"note",style:"color:var(--danger)"});let removePin=false;
+ const body=el("div",{style:"display:flex;flex-direction:column;gap:12px"},
+  el("label",{class:"fld",for:"stInst"},"Cabeçalho do PDF: instituição ou serviço",inst),el("label",{class:"fld",for:"stInst2"},"Linha secundária do cabeçalho",inst2),
+  el("div",{class:"fld"},"Logo no cabeçalho do PDF",prev),
+  el("div",{class:"fld"},"Fotos endoscópicas por página (padrão para novos laudos)",seg),
+  el("hr",{style:"border:0;border-top:1px solid var(--line);margin:0;width:100%"}),
+  el("label",{class:"fld",for:"stPin"},"Bloqueio por PIN e inatividade",pin),el("label",{class:"fld",for:"stMin"},"Bloquear após",mins),
+  st.pinHash?el("button",{type:"button",class:"btn ghost danger",style:"align-self:flex-start",onclick:e=>{removePin=true;e.target.textContent="O PIN será removido ao salvar";pin.value=""}},"Remover PIN"):null,
+  el("p",{class:"note"},"O PIN impede o acesso casual ao app neste aparelho. Ele não criptografa os laudos guardados no navegador; para isso, use o bloqueio de tela do aparelho e backups com senha."),msg);
+ const v=await dlg({title:"Configurações deste aparelho",body,buttons:[{label:"Cancelar",value:null},{label:"Salvar",value:"ok",cls:"primary",check:()=>{if(pin.value&&!/^\d{4,8}$/.test(pin.value)){msg.textContent="O PIN deve ter de 4 a 8 dígitos.";return false}if(pin.value&&!CRYPTO_OK){msg.textContent="Este navegador não permite o PIN nesta página (abra por https).";return false}return true}}]});
+ if(v!=="ok")return;const ns=Object.assign(st,{inst:inst.value.trim(),inst2:inst2.value.trim(),logo,layout:lay,lockMin:parseInt(mins.value,10)});
+ if(removePin){ns.pinHash="";ns.pinSalt=""}
+ if(pin.value){ns.pinSalt=b64(crypto.getRandomValues(new Uint8Array(16)));ns.pinHash=await pinHash(pin.value,ns.pinSalt)}
+ if(!LS.set("lc-settings",ns)){toast("Não foi possível salvar (logo grande demais?).");return}
+ toast("Configurações salvas");armLock()});
+
+let lastAct=Date.now(),hiddenAt=0;
+function lockOn(){const st=settings();if(!st.pinHash)return;flush();$("#lock").hidden=false;$("#pinIn").value="";$("#pinMsg").textContent="";setTimeout(()=>$("#pinIn").focus(),50)}
+function armLock(){lastAct=Date.now()}
+["pointerdown","keydown","scroll","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{const st=settings();if(st.pinHash&&$("#lock").hidden&&Date.now()-lastAct>(st.lockMin||5)*60000)lockOn()},15000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")hiddenAt=Date.now();else{const st=settings();if(st.pinHash&&hiddenAt&&Date.now()-hiddenAt>(st.lockMin||5)*60000)lockOn()}});
+async function tryUnlock(){const st=settings();try{if(await pinHash($("#pinIn").value,st.pinSalt)===st.pinHash){$("#lock").hidden=true;lastAct=Date.now();return}}catch(e){}$("#pinMsg").textContent="PIN incorreto.";$("#pinIn").select()}
+$("#pinGo").addEventListener("click",tryUnlock);$("#pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock()});
+
+/* ---------- dialogs + toast ---------- */
+let dlgDone=null;
+function dlg({title,body,buttons}){return new Promise(res=>{if(dlgDone)dlgDone(null);$("#dlgT").textContent=title;const B=$("#dlgB");B.replaceChildren(typeof body==="string"?el("p",{},body):body);
+ const row=$("#dlgR");row.replaceChildren();const close=v=>{$("#dlg").hidden=true;dlgDone=null;res(v)};dlgDone=close;
+ buttons.forEach(b=>{const bt=el("button",{type:"button",class:"btn"+(b.cls?" "+b.cls:""),disabled:b.disabled||null},b.label);
+  if(b.needs){const upd=()=>{bt.disabled=!b.needs.checked};upd();b.needs.addEventListener("change",upd)}
+  bt.addEventListener("click",async()=>{if(b.check&&!(await b.check()))return;close(b.value)});row.append(bt)});
+ $("#dlg").hidden=false;const f=B.querySelector("input:not([type=checkbox]),select")||row.lastChild;setTimeout(()=>f&&f.focus(),30)})}
+function ask(msg,fn,yes="Confirmar",no){dlg({title:"Confirmar",body:msg,buttons:[{label:"Cancelar",value:false},{label:yes,value:true,cls:"primary"}]}).then(v=>{if(v)fn&&fn();else no&&no()})}
+let tt=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#lightbox").hidden=true;$("#drawer").hidden=true;if(dlgDone)dlgDone(null)}});
 
 /* ---------- boot ---------- */
-render();
-openDB().then(async()=>{const last=prefs.last();if(last){const all=await store.all();const r=all.find(x=>x.id===last);if(r){load(r);return}}});
+openDB().then(()=>{showHome();if(settings().pinHash)lockOn()});
 })();
 </script>
 
