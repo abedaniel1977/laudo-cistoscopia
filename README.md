@@ -26,6 +26,8 @@ Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no comp
 - Aviso quando a conclusão fica **desatualizada** ou **incompatível** com os achados.
 - **Revisão obrigatória** antes de gerar PDF, imprimir ou copiar, com lista de pendências. É possível emitir um exame justificadamente incompleto, marcando que as pendências foram revisadas.
 - A emissão definitiva (finalizar) exige nome do paciente, data do exame, médico responsável, CRM e conclusão; sem eles, só como rascunho.
+- **Validação numérica**: números negativos, não inteiros ou fora de faixa plausível (número de tumores, diâmetro, idade, capacidade vesical, instilações, calibre etc.) são sinalizados no próprio campo.
+- **Contradições clínicas objetivas** (valores numéricos inválidos, conclusão de exame normal com lesões ou achados alterados, datas incoerentes, meato não identificado com ejaculação descrita, checklist de RTU incompatível com o mapa) **impedem a finalização**; pendências justificáveis podem ser aceitas na revisão.
 - Status **rascunho / finalizado**: o laudo finalizado fica bloqueado para edição até ser reaberto; o PDF de rascunho sai marcado como tal.
 - Salvamento automático, com gravação imediata antes de trocar de paciente, abrir a lista ou sair do app.
 

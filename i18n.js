@@ -696,7 +696,28 @@ window.CR_I18N = {
 /* seção Sobre */
 "Sobre o CystoReport":["About CystoReport","Acerca de CystoReport"],
 "Sobre":["About","Acerca de"],
-"Versão, referências, privacidade, termos e contato.":["Version, references, privacy, terms and contact.","Versión, referencias, privacidad, términos y contacto."]
+"Versão, referências, privacidade, termos e contato.":["Version, references, privacy, terms and contact.","Versión, referencias, privacidad, términos y contacto."],
+/* validação numérica e contradições clínicas (v1.6.0) */
+"Valor numérico inválido":["Invalid numeric value", "Valor numérico inválido"],
+"Use um número inteiro positivo":["Use a positive whole number", "Use un número entero positivo"],
+"Use um número inteiro":["Use a whole number", "Use un número entero"],
+"O valor deve ser maior que zero":["The value must be greater than zero", "El valor debe ser mayor que cero"],
+"O valor não pode ser negativo":["The value cannot be negative", "El valor no puede ser negativo"],
+"Valor fora do intervalo plausível (máximo {m})":["Value outside the plausible range (maximum {m})", "Valor fuera del rango plausible (máximo {m})"],
+"Impede a finalização.":["Blocks finalization.", "Impide la finalización."],
+"Data de nascimento posterior à data do exame":["Date of birth after the exam date", "Fecha de nacimiento posterior a la fecha del examen"],
+"Data de nascimento no futuro":["Date of birth in the future", "Fecha de nacimiento en el futuro"],
+"{x} posterior à data do exame":["{x} after the exam date", "{x} posterior a la fecha del examen"],
+"conclusão de exame normal com achados alterados ou lesões registradas":["normal-exam conclusion with abnormal findings or recorded lesions", "conclusión de examen normal con hallazgos alterados o lesiones registradas"],
+"{x}: registrado como não identificado, mas com aspecto ou ejaculação descritos":["{x}: recorded as not identified, but with appearance or efflux described", "{x}: registrado como no identificado, pero con aspecto o eyaculación descritos"],
+"Checklist de RTU marca CIS não suspeito, mas há área suspeita de CIS registrada":["TURBT checklist marks CIS as not suspected, but a CIS-suspicious area is recorded", "El checklist de RTU marca CIS no sospechoso, pero hay un área sospechosa de CIS registrada"],
+"Número de tumores do checklist ({x}) menor que o registrado no mapa ({n})":["Number of tumors in the checklist ({x}) lower than recorded on the map ({n})", "Número de tumores del checklist ({x}) menor que el registrado en el mapa ({n})"],
+"Tamanho do maior tumor ({x}) incompatível com a medida registrada ({n} cm)":["Largest tumor size ({x}) inconsistent with the recorded measurement ({n} cm)", "Tamaño del mayor tumor ({x}) incompatible con la medida registrada ({n} cm)"],
+"Contradições clínicas · impedem a finalização":["Clinical contradictions · block finalization", "Contradicciones clínicas · impiden la finalización"],
+"Pendências":["Pending items", "Pendientes"],
+"Corrija as contradições clínicas para finalizar. Enquanto isso, só é possível emitir como rascunho.":["Fix the clinical contradictions to finalize. Until then, the report can only be issued as a draft.", "Corrija las contradicciones clínicas para finalizar. Mientras tanto, solo es posible emitir como borrador."],
+"Corrija as contradições clínicas para finalizar.":["Fix the clinical contradictions to finalize.", "Corrija las contradicciones clínicas para finalizar."],
+"Instilação imediata registrada como realizada apesar de perfuração: confirme":["Immediate instillation recorded as given despite perforation: please confirm", "Instilación inmediata registrada como realizada a pesar de perforación: confirme"]
 };
 
 /* Seção "Sobre o CystoReport": textos longos, um bloco completo por idioma.
