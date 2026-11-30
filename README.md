@@ -44,6 +44,18 @@ Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (I
 - **CSV anonimizado**: colunas e valores fixos em português, qualquer que seja o idioma da interface (com a coluna `idioma_laudo`). Exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
 - O navegador não deve ser o único repositório: o laudo finalizado deve ser incorporado ao prontuário institucional.
 
+## Sobre o CystoReport
+
+Na tela inicial (cartão "Sobre o CystoReport") e na lista de laudos (botão "Sobre"), nos três idiomas:
+
+- Desenvolvedor: Daniel K. Abe, MD, PhD, e versão do app.
+- Declaração de responsabilidade médica: a revisão e a responsabilidade pelo laudo são do médico que realizou o exame.
+- Referências científicas e diretrizes usadas nos campos do app (EAU NMIBC 2024, grupos de risco EAU 2021, AUA/SUO 2024, definição de BCG-unresponsive do IBCG, checklist de RTU do MSKCC, Paris System 2ª ed., AJCC 8ª ed.).
+- Política de privacidade e termos de utilização.
+- Contato para sugestões e relatos de erros (Issues do GitHub; `CONTACT_EMAIL` em `index.html` mostra também um e-mail, se preenchido).
+
+Os textos ficam em `i18n.js` (`CR_ABOUT` e `CR_ABOUT_REFS`).
+
 ## Como usar
 
 - Online: https://abedaniel1977.github.io/laudo-cistoscopia/

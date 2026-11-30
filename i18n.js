@@ -692,5 +692,131 @@ window.CR_I18N = {
 "Não foi possível salvar (logo grande demais?).":["Could not save (logo too large?).","No se pudo guardar (¿logo demasiado grande?)."],
 "Configurações salvas":["Settings saved","Configuración guardada"],
 "Idioma do app e dos laudos":["App and report language","Idioma de la app y de los informes"],
-"Confirmar":["Confirm","Confirmar"]
+"Confirmar":["Confirm","Confirmar"],
+/* seção Sobre */
+"Sobre o CystoReport":["About CystoReport","Acerca de CystoReport"],
+"Sobre":["About","Acerca de"],
+"Versão, referências, privacidade, termos e contato.":["Version, references, privacy, terms and contact.","Versión, referencias, privacidad, términos y contacto."]
 };
+
+/* Seção "Sobre o CystoReport": textos longos, um bloco completo por idioma.
+   Cada seção: h (título) e p (parágrafos; um item {ul:[...]} vira lista; {a:"url",t:"texto"} vira link).
+   Política de privacidade e termos de uso: RASCUNHO, sujeitos a revisão jurídica antes do lançamento. */
+window.CR_ABOUT_REFS = [
+ {t:"Gontero P, Birtle A, Capoun O, et al. European Association of Urology Guidelines on Non-muscle-invasive Bladder Cancer (TaT1 and Carcinoma In Situ): a summary of the 2024 guidelines update. Eur Urol. 2024;86(6):531-549.",doi:"10.1016/j.eururo.2024.07.027",use:"nmibc"},
+ {t:"Sylvester RJ, Rodríguez O, Hernández V, et al. European Association of Urology (EAU) prognostic factor risk groups for non-muscle-invasive bladder cancer (NMIBC) incorporating the WHO 2004/2016 and WHO 1973 classification systems for grade: an update from the EAU NMIBC Guidelines Panel. Eur Urol. 2021;79(4):480-488.",doi:"10.1016/j.eururo.2020.12.033",use:"risk"},
+ {t:"Holzbeierlein JM, Bixler BR, Buckley DI, et al. Diagnosis and treatment of non-muscle invasive bladder cancer: AUA/SUO guideline: 2024 amendment. J Urol. 2024;211(4):533-538.",doi:"10.1097/JU.0000000000003846",use:"aua"},
+ {t:"Kamat AM, Sylvester RJ, Böhle A, et al. Definitions, end points, and clinical trial designs for non-muscle-invasive bladder cancer: recommendations from the International Bladder Cancer Group. J Clin Oncol. 2016;34(16):1935-1944.",doi:"10.1200/JCO.2015.64.4070",use:"bcg"},
+ {t:"Anderson C, Weber R, Patel D, et al. A 10-item checklist improves reporting of critical procedural elements during transurethral resection of bladder tumor. J Urol. 2016;196(4):1014-1020.",doi:"10.1016/j.juro.2016.03.151",use:"turbt"},
+ {t:"Wojcik EM, Kurtycz DFI, Rosenthal DL, eds. The Paris System for Reporting Urinary Cytology. 2nd ed. Cham: Springer; 2022.",use:"paris"},
+ {t:"Amin MB, Edge SB, Greene FL, et al., eds. AJCC Cancer Staging Manual. 8th ed. New York: Springer; 2017.",use:"ajcc"}
+];
+window.CR_ABOUT = {
+pt:{
+ title:"Sobre o CystoReport",
+ dev:"Desenvolvedor",devTxt:"Daniel K. Abe, MD, PhD",
+ version:"Versão",edition:"International Edition",updated:"Atualizado em novembro de 2026",
+ resp:"Responsabilidade médica",
+ respTxt:"O CystoReport é uma ferramenta de apoio à documentação de exames endoscópicos. Ele não emite diagnóstico nem substitui o julgamento clínico. Todo laudo, inclusive a conclusão sugerida automaticamente, deve ser revisado pelo médico que realizou o exame, a quem cabem integralmente a responsabilidade pelo seu conteúdo, pela assinatura e pelas condutas dele decorrentes.",
+ refs:"Referências científicas e diretrizes",
+ refsIntro:"Os campos, as categorias e a terminologia do app seguem as publicações abaixo. As diretrizes são atualizadas periodicamente; consulte sempre a versão vigente.",
+ uses:{nmibc:"Câncer de bexiga não músculo-invasivo, CIS, cistoscopia com NBI/PDD e terapia intravesical.",risk:"Grupos de risco EAU (baixo, intermediário, alto e muito alto).",aua:"Avaliação, vigilância cistoscópica e tratamento do câncer de bexiga não músculo-invasivo.",bcg:"Definição de doença não responsiva ao BCG (BCG-unresponsive).",turbt:"Checklist de RTU de bexiga em 10 itens (MSKCC).",paris:"Categorias de citologia urinária (Paris 2 a 5).",ajcc:"Estadiamento clínico TNM (cTx a cT4)."},
+ privacy:"Política de privacidade",
+ privacyP:[
+  "O CystoReport não coleta, não recebe e não armazena em servidores os dados digitados. Não há cadastro, conta de usuário, publicidade nem ferramentas de análise de uso.",
+  {ul:[
+   "Os laudos, as fotos e as configurações ficam guardados apenas no navegador do aparelho em que foram digitados (IndexedDB e armazenamento local). O desenvolvedor não tem acesso a eles.",
+   "O app é baixado do GitHub Pages, e as fontes tipográficas, do Google Fonts. Esses serviços podem registrar dados técnicos de acesso, como o endereço IP, conforme as próprias políticas de privacidade. Nenhum dado de paciente é transmitido nessas conexões.",
+   "PDF, texto copiado, backup e CSV são gerados no próprio aparelho. A guarda, o envio e a eliminação desses arquivos são de responsabilidade do usuário. O backup pode ser protegido por senha (AES-256-GCM); o CSV é anonimizado e não contém nome, prontuário, data de nascimento, local ou médico.",
+   "Os dados de pacientes são dados pessoais sensíveis (LGPD, Lei nº 13.709/2018, art. 11; RGPD/GDPR, art. 9). O médico ou a instituição que utiliza o app é o controlador desses dados e deve tratá-los com base legal adequada, observando o sigilo profissional e as normas da instituição.",
+   "Recomenda-se usar o bloqueio de tela do aparelho e o PIN do app, fazer backups com senha e incorporar o laudo finalizado ao prontuário institucional.",
+   "Os dados podem ser apagados a qualquer momento, excluindo os laudos no app ou limpando os dados do site nas configurações do navegador."]},
+  "Esta política pode ser atualizada em novas versões do app; a versão vigente estará sempre nesta seção."],
+ terms:"Termos de utilização",
+ termsP:[
+  "Ao utilizar o CystoReport, o usuário declara estar de acordo com os termos a seguir.",
+  {ul:[
+   "O app destina-se a médicos e profissionais de saúde habilitados, como ferramenta de apoio à documentação de cistoscopia e RTU de bexiga.",
+   "O app não é um dispositivo médico de diagnóstico e não foi submetido a registro em agência reguladora (como ANVISA, FDA ou marcação CE). Não deve ser usado como única base para decisões clínicas.",
+   "O usuário é responsável por conferir todos os dados, revisar e assinar o laudo, manter cópias no prontuário e realizar backups. Dados guardados no navegador podem ser perdidos se o aparelho for trocado ou se os dados do site forem apagados.",
+   "O app é fornecido \"no estado em que se encontra\", sem garantias de qualquer natureza. Na extensão permitida pela lei, o desenvolvedor não se responsabiliza por danos decorrentes do uso, da impossibilidade de uso ou de perda de dados.",
+   "As referências científicas refletem as publicações indicadas na data desta versão e podem não incorporar atualizações posteriores das diretrizes.",
+   "O nome CystoReport e o logotipo pertencem ao desenvolvedor. A biblioteca jsPDF é distribuída sob licença MIT."]},
+  "Estes termos podem ser revistos em novas versões do app."],
+ contact:"Contato, sugestões e relatos de erros",
+ contactTxt:"Envie sugestões e relatos de erros pela página de Issues do projeto no GitHub. Nunca inclua dados de pacientes, nomes ou imagens identificáveis na mensagem.",
+ contactLink:"Abrir sugestão ou relatar erro",
+ emailLbl:"E-mail"
+},
+en:{
+ title:"About CystoReport",
+ dev:"Developer",devTxt:"Daniel K. Abe, MD, PhD",
+ version:"Version",edition:"International Edition",updated:"Updated November 2026",
+ resp:"Medical responsibility",
+ respTxt:"CystoReport is a tool to support the documentation of endoscopic procedures. It does not make diagnoses and does not replace clinical judgment. Every report, including the automatically suggested conclusion, must be reviewed by the physician who performed the procedure, who bears full responsibility for its content, its signature and any resulting clinical decisions.",
+ refs:"Scientific references and guidelines",
+ refsIntro:"The app's fields, categories and terminology follow the publications below. Guidelines are updated periodically; always consult the current version.",
+ uses:{nmibc:"Non-muscle-invasive bladder cancer, CIS, NBI/PDD cystoscopy and intravesical therapy.",risk:"EAU risk groups (low, intermediate, high and very high).",aua:"Evaluation, cystoscopic surveillance and treatment of non-muscle-invasive bladder cancer.",bcg:"Definition of BCG-unresponsive disease.",turbt:"10-item TURBT checklist (MSKCC).",paris:"Urine cytology categories (Paris 2 to 5).",ajcc:"Clinical TNM staging (cTx to cT4)."},
+ privacy:"Privacy policy",
+ privacyP:[
+  "CystoReport does not collect, receive or store on any server the data you enter. There is no sign-up, user account, advertising or usage analytics.",
+  {ul:[
+   "Reports, photos and settings are kept only in the browser of the device where they were entered (IndexedDB and local storage). The developer has no access to them.",
+   "The app is downloaded from GitHub Pages and its fonts from Google Fonts. These services may log technical access data, such as the IP address, under their own privacy policies. No patient data is sent over these connections.",
+   "PDFs, copied text, backups and CSV files are created on the device itself. Storing, sending and deleting these files is the user's responsibility. Backups can be password-protected (AES-256-GCM); the CSV is anonymized and contains no name, record number, date of birth, location or physician.",
+   "Patient data is sensitive personal data (GDPR, Art. 9; Brazilian LGPD, Law 13,709/2018, Art. 11; and equivalent laws, such as HIPAA where applicable). The physician or institution using the app is the controller of this data and must process it on an appropriate legal basis, in line with professional confidentiality and institutional rules.",
+   "Use the device screen lock and the app PIN, make password-protected backups and add the finalized report to the institutional medical record.",
+   "Data can be erased at any time by deleting reports in the app or clearing the site data in the browser settings."]},
+  "This policy may be updated in new versions of the app; the current version will always be in this section."],
+ terms:"Terms of use",
+ termsP:[
+  "By using CystoReport, you agree to the following terms.",
+  {ul:[
+   "The app is intended for licensed physicians and healthcare professionals, as a tool to support the documentation of cystoscopy and TURBT.",
+   "The app is not a diagnostic medical device and has not been registered with any regulatory agency (such as the FDA, ANVISA or CE marking). It must not be used as the sole basis for clinical decisions.",
+   "The user is responsible for checking all data, reviewing and signing the report, keeping copies in the medical record and making backups. Data kept in the browser may be lost if the device is replaced or the site data is cleared.",
+   "The app is provided \"as is\", without warranties of any kind. To the extent permitted by law, the developer is not liable for damages arising from its use, inability to use it or loss of data.",
+   "The scientific references reflect the listed publications as of this version and may not include later guideline updates.",
+   "The CystoReport name and logo belong to the developer. The jsPDF library is distributed under the MIT license."]},
+  "These terms may be revised in new versions of the app."],
+ contact:"Contact, suggestions and bug reports",
+ contactTxt:"Send suggestions and bug reports through the project's Issues page on GitHub. Never include patient data, names or identifiable images in your message.",
+ contactLink:"Send a suggestion or report a bug",
+ emailLbl:"Email"
+},
+es:{
+ title:"Acerca de CystoReport",
+ dev:"Desarrollador",devTxt:"Daniel K. Abe, MD, PhD",
+ version:"Versión",edition:"International Edition",updated:"Actualizado en noviembre de 2026",
+ resp:"Responsabilidad médica",
+ respTxt:"CystoReport es una herramienta de apoyo a la documentación de exámenes endoscópicos. No emite diagnósticos ni sustituye el juicio clínico. Todo informe, incluida la conclusión sugerida automáticamente, debe ser revisado por el médico que realizó el examen, a quien corresponde íntegramente la responsabilidad por su contenido, por la firma y por las conductas que de él se deriven.",
+ refs:"Referencias científicas y guías",
+ refsIntro:"Los campos, las categorías y la terminología de la app siguen las publicaciones abajo. Las guías se actualizan periódicamente; consulte siempre la versión vigente.",
+ uses:{nmibc:"Cáncer de vejiga no músculo-invasivo, CIS, cistoscopia con NBI/PDD y terapia intravesical.",risk:"Grupos de riesgo de la EAU (bajo, intermedio, alto y muy alto).",aua:"Evaluación, vigilancia cistoscópica y tratamiento del cáncer de vejiga no músculo-invasivo.",bcg:"Definición de enfermedad no respondedora a BCG (BCG-unresponsive).",turbt:"Checklist de RTU de vejiga de 10 ítems (MSKCC).",paris:"Categorías de citología urinaria (París 2 a 5).",ajcc:"Estadificación clínica TNM (cTx a cT4)."},
+ privacy:"Política de privacidad",
+ privacyP:[
+  "CystoReport no recoge, no recibe y no almacena en servidores los datos introducidos. No hay registro, cuenta de usuario, publicidad ni herramientas de análisis de uso.",
+  {ul:[
+   "Los informes, las fotos y la configuración se guardan solo en el navegador del dispositivo en que se introdujeron (IndexedDB y almacenamiento local). El desarrollador no tiene acceso a ellos.",
+   "La app se descarga desde GitHub Pages y las fuentes tipográficas desde Google Fonts. Estos servicios pueden registrar datos técnicos de acceso, como la dirección IP, según sus propias políticas de privacidad. Ningún dato de pacientes se transmite en estas conexiones.",
+   "El PDF, el texto copiado, la copia de seguridad y el CSV se generan en el propio dispositivo. La custodia, el envío y la eliminación de estos archivos son responsabilidad del usuario. La copia de seguridad puede protegerse con contraseña (AES-256-GCM); el CSV está anonimizado y no contiene nombre, historia clínica, fecha de nacimiento, lugar ni médico.",
+   "Los datos de pacientes son datos personales sensibles (RGPD, art. 9; LGPD de Brasil, Ley 13.709/2018, art. 11; y la legislación de protección de datos de cada país). El médico o la institución que utiliza la app es el responsable del tratamiento de estos datos y debe tratarlos con una base legal adecuada, respetando el secreto profesional y las normas de la institución.",
+   "Se recomienda usar el bloqueo de pantalla del dispositivo y el PIN de la app, hacer copias de seguridad con contraseña e incorporar el informe finalizado a la historia clínica institucional.",
+   "Los datos pueden eliminarse en cualquier momento, borrando los informes en la app o los datos del sitio en la configuración del navegador."]},
+  "Esta política puede actualizarse en nuevas versiones de la app; la versión vigente estará siempre en esta sección."],
+ terms:"Términos de uso",
+ termsP:[
+  "Al utilizar CystoReport, el usuario declara estar de acuerdo con los siguientes términos.",
+  {ul:[
+   "La app está destinada a médicos y profesionales de la salud habilitados, como herramienta de apoyo a la documentación de cistoscopia y RTU de vejiga.",
+   "La app no es un dispositivo médico de diagnóstico y no ha sido registrada ante ninguna agencia reguladora (como ANVISA, FDA o marcado CE). No debe usarse como única base para decisiones clínicas.",
+   "El usuario es responsable de verificar todos los datos, revisar y firmar el informe, conservar copias en la historia clínica y hacer copias de seguridad. Los datos guardados en el navegador pueden perderse si se cambia de dispositivo o se borran los datos del sitio.",
+   "La app se ofrece \"tal cual\", sin garantías de ningún tipo. En la medida permitida por la ley, el desarrollador no se responsabiliza por daños derivados del uso, de la imposibilidad de uso o de la pérdida de datos.",
+   "Las referencias científicas reflejan las publicaciones indicadas a la fecha de esta versión y pueden no incorporar actualizaciones posteriores de las guías.",
+   "El nombre CystoReport y el logotipo pertenecen al desarrollador. La biblioteca jsPDF se distribuye bajo licencia MIT."]},
+  "Estos términos pueden revisarse en nuevas versiones de la app."],
+ contact:"Contacto, sugerencias y reporte de errores",
+ contactTxt:"Envíe sugerencias y reportes de errores a través de la página de Issues del proyecto en GitHub. Nunca incluya datos de pacientes, nombres ni imágenes identificables en el mensaje.",
+ contactLink:"Enviar sugerencia o reportar error",
+ emailLbl:"Correo electrónico"
+}};
