@@ -508,7 +508,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.6.0";
+const APP_VERSION="1.7.0";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
 function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
@@ -862,20 +862,23 @@ function isAb(f){const v=R.d[f.id];if(!f.normal||v==null||v===""||(Array.isArray
 const CUSTOM_AB=["ur_ant","md_pos","me_pos","md_forma","me_forma","md_efl","me_efl","intercorr","loja","inspecao","cis_susp","cis_local","cicatriz","t_intra"];
 const tl=(v,fid)=>lc(Array.isArray(v)?tv(v,fid).join(", "):tv(v,fid));
 function findings(){
- const d=R.d,ab=[];
- if(d.inspecao==="Incompleta")ab.push(T("Inspeção vesical incompleta")+(d.insp_falta?" ("+d.insp_falta+")":""));
- if(d.ur_ant==="Estenose")ab.push(T("Estenose de uretra {loc}",{loc:d.est_local?tl(d.est_local,"est_local"):T("anterior")})+(d.est_ext?T(" com cerca de {x} cm",{x:dec(d.est_ext)}):"")+(d.est_transp==="Não"?T(", não transposta pelo aparelho"):""));
- else if(isAb(FMAP.ur_ant))ab.push(T("Uretra anterior")+": "+tl(d.ur_ant,"ur_ant"));
+ const d=R.d,ab=[],items=[];
+ /* kinds: onc = suspicious for neoplasia/recurrence, scar = resection scar, insp = incomplete inspection, other = non-oncologic finding, intra = intraoperative event */
+ const add=(t,k)=>{ab.push(t);items.push({t,k})};
+ if(d.inspecao==="Incompleta")add(T("Inspeção vesical incompleta")+(d.insp_falta?" ("+d.insp_falta+")":""),"insp");
+ if(d.ur_ant==="Estenose")add(T("Estenose de uretra {loc}",{loc:d.est_local?tl(d.est_local,"est_local"):T("anterior")})+(d.est_ext?T(" com cerca de {x} cm",{x:dec(d.est_ext)}):"")+(d.est_transp==="Não"?T(", não transposta pelo aparelho"):""),"other");
+ else if(isAb(FMAP.ur_ant))add(T("Uretra anterior")+": "+tl(d.ur_ant,"ur_ant"),"other");
  ALLF.forEach(f=>{if(f.nofill||CUSTOM_AB.includes(f.id)||!vis(f)||!isAb(f))return;const v=d[f.id];
-  ab.push(f.id==="trab"?T("Trabeculação vesical {v}",{v:tl(v,"trab")}):T(f.label)+": "+tl(v,f.id))});
- if(male()&&d.loja&&d.loja!=="Não se aplica")ab.push(T("Loja prostática {v}",{v:tl(d.loja,"loja")}));
- if(vis(FMAP.cicatriz)&&isAb(FMAP.cicatriz))ab.push(tv(d.cicatriz,"cicatriz")+(d.cicatriz_local?T(" em {l}",{l:d.cicatriz_local}):""));
- if(d.cis_susp==="Sim")ab.push(Array.isArray(d.cis_local)&&d.cis_local.length?T("Áreas suspeitas de carcinoma in situ em {l}",{l:tl(d.cis_local,"cis_local")}):T("Áreas suspeitas de carcinoma in situ"));
- [["d","Meato ureteral direito"],["e","Meato ureteral esquerdo"]].forEach(([s,n])=>{const x=[];["pos","forma","efl"].forEach(k=>{const f=FMAP["m"+s+"_"+k];if(isAb(f))x.push(tl(d[f.id],f.id))});if(x.length)ab.push(T(n)+": "+x.join(", "))});
- R.lesions.forEach((L,i)=>ab.push((R.lesions.length>1?"("+(i+1)+") ":"")+lesionText(L,i,true)));
- if(R.mode==="rtu"&&d.t_intra&&d.t_intra!=="Nenhuma")ab.push(T("Intercorrência intraoperatória")+": "+tl(d.t_intra,"t_intra"));
+  add(f.id==="trab"?T("Trabeculação vesical {v}",{v:tl(v,"trab")}):T(f.label)+": "+tl(v,f.id),"other")});
+ if(male()&&d.loja&&d.loja!=="Não se aplica")add(T("Loja prostática {v}",{v:tl(d.loja,"loja")}),"other");
+ if(vis(FMAP.cicatriz)&&isAb(FMAP.cicatriz))add(tv(d.cicatriz,"cicatriz")+(d.cicatriz_local?T(" em {l}",{l:d.cicatriz_local}):""),d.cicatriz==="Cicatriz com lesão suspeita"?"onc":"scar");
+ if(d.cis_susp==="Sim")add(Array.isArray(d.cis_local)&&d.cis_local.length?T("Áreas suspeitas de carcinoma in situ em {l}",{l:tl(d.cis_local,"cis_local")}):T("Áreas suspeitas de carcinoma in situ"),"onc");
+ [["d","Meato ureteral direito"],["e","Meato ureteral esquerdo"]].forEach(([s,n])=>{const x=[];["pos","forma","efl"].forEach(k=>{const f=FMAP["m"+s+"_"+k];if(isAb(f))x.push(tl(d[f.id],f.id))});if(x.length)add(T(n)+": "+x.join(", "),"other")});
+ R.lesions.forEach((L,i)=>add((R.lesions.length>1?"("+(i+1)+") ":"")+lesionText(L,i,true),L.aspecto==="Cicatriz de RTU prévia"?"scar":"onc"));
+ if(R.mode==="rtu"&&d.t_intra&&d.t_intra!=="Nenhuma")add(T("Intercorrência intraoperatória")+": "+tl(d.t_intra,"t_intra"),"intra");
  const missing=ESSENTIAL.filter(([,t])=>!t(d)).map(([l])=>T(l));
- return{ab,missing}}
+ if(R.mode!=="diag"&&/^(Recidiva|Lesão persistente|Aumento)/.test(d.comp_res||""))items.push({t:T("Em relação ao exame anterior: {x}.",{x:tl(d.comp_res,"comp_res")}).replace(/\.$/,""),k:"onc"});
+ return{ab,missing,items}}
 function autoConclusion(){
  const d=R.d,{ab,missing}=findings();const out=[];
  if(R.mode==="vig"&&d.comp_res&&!/^Primeiro|não disponível/.test(d.comp_res))out.push(T("Em relação ao exame anterior: {x}.",{x:tl(d.comp_res,"comp_res")}));
@@ -888,11 +891,18 @@ function autoConclusion(){
 const SIG_SKIP=new Set(["conclusao","conduta","conduta_obs","medico","crm","rqe","nome","nasc","idade","prontuario","convenio","local","solicitante","data","indicacao_obs","antec_obs"]);
 function findSig(){const d={};Object.keys(R.d).sort().forEach(k=>{if(!SIG_SKIP.has(k))d[k]=R.d[k]});const s=JSON.stringify([R.mode,d,R.noLesions,R.lesions.map(L=>{const c=Object.assign({},L);delete c.pos;delete c.obs;return c})]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 /* conclusion checks work on text in any of the three languages; returns [full message, short label for the review] */
-const NORMAL_RE=/sem altera[cç][oõ]es|sem evid[eê]ncia de recid|dentro da normalidade|^(exame|cistoscopia) normal|without significant abnormalit|no evidence of (tumou?r )?recurrence|within normal limits|^normal (exam|cystoscopy)|sin alteraciones|sin evidencia de recid|dentro de la normalidad|^(examen|cistoscopia) normal/im;
+/* conclusion types: "normal" (whole exam normal) admits no abnormal finding; "norec" (no evidence of recurrence / no bladder lesions) admits non-oncologic findings and resection scars, but no suspicious lesion */
+const NORMAL_RE=/(cistoscopia|exame|endoscopia|cystoscopy|exam|examination|examen)[^.,;:\n]{0,40}(sem altera[cç][oõ]es|without (significant )?abnormalit|sin alteraciones|\bnormal\b|dentro da normalidade|within normal limits|dentro de la normalidad)|^\s*(sem altera[cç][oõ]es|normal\b|dentro da normalidade|no abnormalit|without (significant )?abnormalit|within normal limits|sin alteraciones|dentro de la normalidad)/im;
+const NOREC_RE=/sem (evid[eê]ncia|sinais) de (recidiva|recorr[eê]ncia|neoplasia|tumor)|sem les[oõ]es vesicais|no (evidence|signs?) of (tumou?r )?(recurrence|neoplasm|tumou?r)|no bladder lesions|sin (evidencia|signos) de (recidiva|recurrencia|neoplasia|tumor)|sin lesiones vesicales/i;
+function concType(c){return NORMAL_RE.test(c)?"normal":NOREC_RE.test(c)?"norec":null}
 const LESION_RE=/les[aã]o|les[oõ]es|lesion|lesi[oó]n|tumo|neoplas|papil|vegeta|exophytic/i;
-function concIssues(){const c=(R.d.conclusao||"").trim(),o=[];if(!c)return o;const{ab}=findings();
+function concIssues(){const c=(R.d.conclusao||"").trim(),o=[];if(!c)return o;const{items}=findings();
  if(R.concSig&&R.concSig!==findSig()){const s=T("Os achados foram alterados depois que a conclusão foi escrita.");o.push([s+" "+T("Revise a conclusão."),s])}
- if(NORMAL_RE.test(c)&&ab.length){const s=T("Conclusão incompatível com os achados");o.push([s+": "+T("descreve exame normal, mas há {n} achado(s) alterado(s).",{n:ab.length})+" "+T("Impede a finalização."),s,"contra"])}
+ const ty=concType(c),short=t=>t.length>90?t.slice(0,88)+"…":t;
+ if(ty){const block=items.filter(x=>ty==="normal"?["onc","other","insp"].includes(x.k):x.k==="onc");
+  if(block.length){const s=T("Conclusão incompatível com os achados");const what=T(ty==="normal"?"conclusão de exame normal":"conclusão “sem evidência de recidiva”");const det=T("{c} com {x}",{c:what,x:block.map(x=>lc(short(x.t))).join("; ")});o.push([s+": "+det+". "+T("Impede a finalização."),s,"contra",det])}
+  if(ty==="normal"&&!block.length&&items.some(x=>x.k==="scar")){const s=T("Conclusão de exame normal com cicatriz de ressecção registrada: prefira “sem evidência de recidiva”.");o.push([s,s])}
+  if(ty==="norec"&&!block.length&&items.some(x=>x.k==="insp")){const s=T("Conclusão “sem evidência de recidiva” com inspeção vesical incompleta: confirme.");o.push([s,s])}}
  const les=R.lesions.filter(L=>L.aspecto!=="Cicatriz de RTU prévia");
  if(les.length&&!LESION_RE.test(c)){const s=T("A conclusão não menciona as lesões registradas no mapa.");o.push([s,s])}
  return o}
@@ -935,7 +945,7 @@ function contradictions(){const d=R.d,o=[];
  if(after(d.nasc,d.data))o.push(T("Data de nascimento posterior à data do exame"));
  const a=age(d.nasc);if(a==null&&d.nasc&&d.nasc>today())o.push(T("Data de nascimento no futuro"));
  [["ult_rtu","Data da última RTU"],["trat_ult","Data da última instilação"],["comp_data","Data da cistoscopia anterior"]].forEach(([k,l])=>{if(FMAP[k]&&vis(FMAP[k])&&after(d[k],d.data))o.push(T("{x} posterior à data do exame",{x:T(l)}))});
- concIssues().filter(x=>x[2]==="contra").forEach(([,sh])=>o.push(sh+": "+T("conclusão de exame normal com achados alterados ou lesões registradas")));
+ concIssues().filter(x=>x[2]==="contra").forEach(([,sh,,det])=>o.push(sh+": "+det));
  [["d","Meato ureteral direito"],["e","Meato ureteral esquerdo"]].forEach(([k,l])=>{if(d["m"+k+"_pos"]==="Não identificado"&&(filled(d["m"+k+"_forma"])||/^Urina/.test(d["m"+k+"_efl"]||"")))o.push(T("{x}: registrado como não identificado, mas com aspecto ou ejaculação descritos",{x:T(l)}))});
  if(R.mode==="rtu"){
   const cis=d.cis_susp==="Sim"||R.lesions.some(x=>/CIS/.test(x.aspecto||""));if(d.t_cis==="Não suspeito"&&cis)o.push(T("Checklist de RTU marca CIS não suspeito, mas há área suspeita de CIS registrada"));
