@@ -181,6 +181,12 @@ body:not(.homeview) #home{display:none}
 .banner p{margin:0;flex:1;min-width:200px;font-size:13.5px}
 fieldset#fs{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:14px}
 fieldset#fs[disabled] .chip,fieldset#fs[disabled] input,fieldset#fs[disabled] select,fieldset#fs[disabled] textarea{opacity:.75;cursor:default}
+.err{font-size:12.5px;color:var(--danger);font-weight:500}
+.err:empty{display:none}
+input[aria-invalid="true"]{border-color:var(--danger)!important;outline-color:var(--danger)}
+.rev li.contra i{background:var(--danger);color:#fff}
+.rev li.contra{color:var(--danger);font-weight:500}
+.rev .revh{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
 .warnbox{margin-top:8px;border-left:3px solid var(--alert);background:var(--alert-soft);padding:8px 10px;border-radius:6px;font-size:13px;display:flex;flex-direction:column;gap:6px}
 .warnbox:empty{display:none}
 .warnbox .btn{align-self:flex-start;min-height:32px;padding:4px 10px}
@@ -502,7 +508,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.5.0";
+const APP_VERSION="1.6.0";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
 function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
@@ -549,13 +555,28 @@ function fieldControl(f){
  i.addEventListener("input",()=>{touch();R.d[f.id]=i.value;
   if(f.id==="nasc"){const a=age(i.value);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}
   if(f.id==="nome"||f.id==="data")hdr();
-  if(f.id==="t_tam_cm"){const n=num(i.value);if(n>0){R.d.t_tam=tamRange(n);delete R.rtuAuto.t_tam;document.querySelectorAll("#f_t_tam .chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===tv(R.d.t_tam,"t_tam")?"true":"false"));updRtuCount()}}
+  if(f.id==="t_tam_cm"){const n=num(i.value);if(!numErr(i.value,NUM_RULES.t_tam_cm)&&n>0){R.d.t_tam=tamRange(n);delete R.rtuAuto.t_tam;document.querySelectorAll("#f_t_tam .chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===tv(R.d.t_tam,"t_tam")?"true":"false"));updRtuCount()}}
   changed()});
  if(f.type==="date")i.addEventListener("change",()=>{if(f.since)changed(true)});
- if(f.suf)return el("div",{class:"suf"},i,el("span",{},T(f.suf)));
- return i}
+ const er=f.type==="number"?numInput(i,f.id,()=>i.value):null;
+ const base=f.suf?el("div",{class:"suf"},i,el("span",{},T(f.suf))):i;
+ return er?el("div",{style:"display:flex;flex-direction:column;gap:4px"},base,er):base}
 const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(n)?NaN:n};
 const tamRange=n=>n<1?"< 1 cm":n<=3?"1-3 cm":"> 3 cm";
+/* ---------- numeric validation: rules per field (les.* = lesion fields) ---------- */
+const NUM_RULES={idade:{int:1,min:0,max:120},calibre:{gt:0,max:40},est_ext:{gt:0,max:30},comp_prost:{gt:0,max:15},capacidade:{gt:0,max:2000},t_tam_cm:{gt:0,max:20},bcg_n:{int:1,min:0,max:60},dor:{int:1,min:0,max:10},"les.numero":{int:1,min:1,max:100},"les.tamanho":{gt:0,max:20}};
+function numErr(v,rule){if(!rule||v==null||String(v).trim()==="")return null;const n=num(v);
+ if(isNaN(n))return T("Valor numérico inválido");
+ if(rule.int&&!Number.isInteger(n))return T(rule.min>=1?"Use um número inteiro positivo":"Use um número inteiro");
+ if(rule.gt!=null&&n<=rule.gt)return T("O valor deve ser maior que zero");
+ if(rule.min!=null&&n<rule.min)return T(rule.min>=1?"Use um número inteiro positivo":"O valor não pode ser negativo");
+ if(rule.max!=null&&n>rule.max)return T("Valor fora do intervalo plausível (máximo {m})",{m:dec(rule.max)});
+ return null}
+const lesN=x=>numErr(x.numero,NUM_RULES["les.numero"])?1:(parseInt(x.numero||"1",10)||1);
+const lesT=x=>numErr(x.tamanho,NUM_RULES["les.tamanho"])?NaN:num(x.tamanho);
+function numInput(inp,ruleKey,getV){const rule=NUM_RULES[ruleKey];if(!rule)return null;
+ if(rule.min!=null)inp.min=String(rule.min);else if(rule.gt!=null)inp.min="0";if(rule.max!=null)inp.max=String(rule.max);if(rule.int)inp.step="1";
+ const e=el("span",{class:"err",role:"alert"});const upd=()=>{const m=numErr(getV(),rule);e.textContent=m||"";if(m)inp.setAttribute("aria-invalid","true");else inp.removeAttribute("aria-invalid")};upd();inp.addEventListener("input",upd);return e}
 function updRtuCount(){const c=document.getElementById("rtuCount");if(!c)return;const it=rtuItems();const k=it.filter(f=>filled(R.d[f.id])).length;c.textContent=T("{n} de {t} itens",{n:k,t:it.length});c.className="n"+(k<it.length?" pend":"")}
 const rtuItems=()=>SECTIONS.find(x=>x.id==="rtu").fields.filter(f=>/^\d/.test(f.label));
 const filled=v=>Array.isArray(v)?v.length>0:v!=null&&v!=="";
@@ -681,7 +702,7 @@ function renderLesions(){
  if(!R.lesions.length)list.append(el("p",{class:"empty"},T(R.noLesions?"Registrado: ausência de lesões vegetantes.":"Nenhuma lesão registrada. Marque “Sem lesões vegetantes” se não houver lesões.")));
  R.lesions.forEach((L,i)=>{
   const sel=(k,opts,lab)=>{const s=el("select",{id:`les_${i}_${k}`});s.append(el("option",{value:""},"—"));opts.forEach(o=>s.append(el("option",{value:o},T(o))));s.value=L[k]||"";s.addEventListener("change",()=>{L[k]=s.value;if(k==="local")delete L.pos;changed(["local","proc","aspecto"].includes(k))});return el("div",{class:"f"},el("label",{for:s.id},T(lab)),s)};
-  const numf=(k,lab,suf)=>{const t=el("input",{id:`les_${i}_${k}`,type:"number",inputmode:"decimal",step:"any"});t.value=L[k]||"";t.addEventListener("input",()=>{L[k]=t.value;changed()});return el("div",{class:"f"},el("label",{for:t.id},T(lab)),el("div",{class:"suf"},t,el("span",{},T(suf))))};
+  const numf=(k,lab,suf)=>{const t=el("input",{id:`les_${i}_${k}`,type:"number",inputmode:"decimal",step:"any"});t.value=L[k]||"";t.addEventListener("input",()=>{L[k]=t.value;changed()});const er=numInput(t,"les."+k,()=>t.value);return el("div",{class:"f"},el("label",{for:t.id},T(lab)),el("div",{class:"suf"},t,el("span",{},T(suf))),er)};
   const obs=el("input",{id:`les_${i}_obs`,type:"text"});obs.value=L.obs||"";obs.addEventListener("input",()=>{L.obs=obs.value;changed()});
   const figs=R.photos.filter(isEndo).map((p,j)=>[p,j]).filter(([p])=>String(p.lesao)===String(i+1)).map(([p,j])=>T("Figura {n}",{n:j+1}));
   list.append(el("div",{class:"lesion",id:"les_card_"+i},
@@ -707,8 +728,8 @@ function suggestFrascos(){const o=[];R.lesions.forEach((L,i)=>{if(!L.proc||L.pro
 
 /* checklist ← lesions integration (fills only empty items or items it filled itself) */
 function syncRtu(){if(R.mode!=="rtu")return;const d=R.d,L=R.lesions.filter(x=>x.aspecto!=="Cicatriz de RTU prévia");const calc={};
- if(L.length){const n=L.reduce((s,x)=>s+(parseInt(x.numero||"1",10)||1),0);calc.t_num=n===1?"1":n<=5?"2-5":"> 5";
-  const mx=Math.max(0,...L.map(x=>num(x.tamanho)).filter(x=>x>0));if(mx>0){calc.t_tam_cm=String(mx);calc.t_tam=tamRange(mx)}
+ if(L.length){const n=L.reduce((s,x)=>s+lesN(x),0);calc.t_num=n===1?"1":n<=5?"2-5":"> 5";
+  const mx=Math.max(0,...L.map(lesT).filter(x=>x>0));if(mx>0){calc.t_tam_cm=String(mx);calc.t_tam=tamRange(mx)}
   const mo=[...new Set(L.map(x=>({"Papilífera":"Papilar","Séssil / sólida":"Séssil","Plana, eritematosa (suspeita de CIS)":"Plana"})[x.aspecto]).filter(Boolean))];if(mo.length)calc.t_morf=mo;
   if(L.some(x=>x.local))calc.t_desenho="Sim"}
  if(L.some(x=>/CIS/.test(x.aspecto||""))||d.cis_susp==="Sim")calc.t_cis="Suspeito";
@@ -871,7 +892,7 @@ const NORMAL_RE=/sem altera[cç][oõ]es|sem evid[eê]ncia de recid|dentro da nor
 const LESION_RE=/les[aã]o|les[oõ]es|lesion|lesi[oó]n|tumo|neoplas|papil|vegeta|exophytic/i;
 function concIssues(){const c=(R.d.conclusao||"").trim(),o=[];if(!c)return o;const{ab}=findings();
  if(R.concSig&&R.concSig!==findSig()){const s=T("Os achados foram alterados depois que a conclusão foi escrita.");o.push([s+" "+T("Revise a conclusão."),s])}
- if(NORMAL_RE.test(c)&&ab.length){const s=T("Conclusão incompatível com os achados");o.push([s+": "+T("descreve exame normal, mas há {n} achado(s) alterado(s).",{n:ab.length}),s])}
+ if(NORMAL_RE.test(c)&&ab.length){const s=T("Conclusão incompatível com os achados");o.push([s+": "+T("descreve exame normal, mas há {n} achado(s) alterado(s).",{n:ab.length})+" "+T("Impede a finalização."),s,"contra"])}
  const les=R.lesions.filter(L=>L.aspecto!=="Cicatriz de RTU prévia");
  if(les.length&&!LESION_RE.test(c)){const s=T("A conclusão não menciona as lesões registradas no mapa.");o.push([s,s])}
  return o}
@@ -899,28 +920,48 @@ function reviewItems(){const d=R.d,o=[];const ok=(t)=>o.push([true,t]),bad=(t)=>
  missing.forEach(m=>bad(T("Não documentado: {x}",{x:m.charAt(0).toLowerCase()+m.slice(1)})));
  if(d.inspecao==="Incompleta")d.insp_falta?ok(T("Inspeção vesical incompleta, com motivo registrado")):bad(T("Inspeção vesical incompleta sem as regiões e o motivo"));
  R.lesions.forEach((L,i)=>{if(!L.local)bad(T("Lesão {n} sem localização",{n:i+1}));if(!L.tamanho&&L.aspecto!=="Cicatriz de RTU prévia")bad(T("Lesão {n} sem dimensão registrada",{n:i+1}));if(!L.aspecto)bad(T("Lesão {n} sem aspecto",{n:i+1}))});
- if(!filled(d.conclusao))bad(T("Conclusão não preenchida"));else{const iss=concIssues();iss.length?iss.forEach(([,sh])=>bad(sh)):ok(T("Conclusão compatível com os achados"))}
+ if(!filled(d.conclusao))bad(T("Conclusão não preenchida"));else{const iss=concIssues();const soft=iss.filter(x=>x[2]!=="contra");soft.forEach(([,sh])=>bad(sh));if(!iss.length)ok(T("Conclusão compatível com os achados"))}
  if(!filled(d.conduta)&&!filled(d.conduta_obs))bad(T("Conduta não registrada"));
  if(R.mode==="rtu"){const it=rtuItems(),k=it.filter(f=>filled(d[f.id])).length;k===it.length?ok(T("Checklist de RTU completo (13 itens)")):bad(T("Checklist de RTU: {n} de {t} itens sem resposta",{n:it.length-k,t:it.length}));
   if(hasBiopsy()||d.t_biop==="Sim"){R.frascos.some(F=>F.desc)?ok(T("Frascos para anatomopatológico identificados")):bad(T("Nenhum frasco para anatomopatológico identificado"))}}
  if(R.mode==="vig"&&!filled(d.comp_res))bad(T("Comparação com o exame anterior não registrada"));
+ if(R.mode==="rtu"&&/^Perfuração/.test(d.t_intra||"")&&d.t_inst==="Realizada")bad(T("Instilação imediata registrada como realizada apesar de perfuração: confirme"));
+ return o}
+/* objective clinical contradictions: unlike justifiable gaps, these always block finalization */
+function contradictions(){const d=R.d,o=[];
+ ALLF.forEach(f=>{if(f.type!=="number"||!vis(f))return;const m=numErr(d[f.id],NUM_RULES[f.id]);if(m)o.push(T(f.label)+": "+m+" ("+dec(d[f.id])+")")});
+ R.lesions.forEach((L,i)=>{[["numero","Número"],["tamanho","Maior diâmetro"]].forEach(([k,lab])=>{const m=numErr(L[k],NUM_RULES["les."+k]);if(m)o.push(T("Lesão {n}",{n:i+1})+" · "+T(lab)+": "+m+" ("+dec(L[k])+")")})});
+ const after=(a,b)=>a&&b&&a>b;
+ if(after(d.nasc,d.data))o.push(T("Data de nascimento posterior à data do exame"));
+ const a=age(d.nasc);if(a==null&&d.nasc&&d.nasc>today())o.push(T("Data de nascimento no futuro"));
+ [["ult_rtu","Data da última RTU"],["trat_ult","Data da última instilação"],["comp_data","Data da cistoscopia anterior"]].forEach(([k,l])=>{if(FMAP[k]&&vis(FMAP[k])&&after(d[k],d.data))o.push(T("{x} posterior à data do exame",{x:T(l)}))});
+ concIssues().filter(x=>x[2]==="contra").forEach(([,sh])=>o.push(sh+": "+T("conclusão de exame normal com achados alterados ou lesões registradas")));
+ [["d","Meato ureteral direito"],["e","Meato ureteral esquerdo"]].forEach(([k,l])=>{if(d["m"+k+"_pos"]==="Não identificado"&&(filled(d["m"+k+"_forma"])||/^Urina/.test(d["m"+k+"_efl"]||"")))o.push(T("{x}: registrado como não identificado, mas com aspecto ou ejaculação descritos",{x:T(l)}))});
+ if(R.mode==="rtu"){
+  const cis=d.cis_susp==="Sim"||R.lesions.some(x=>/CIS/.test(x.aspecto||""));if(d.t_cis==="Não suspeito"&&cis)o.push(T("Checklist de RTU marca CIS não suspeito, mas há área suspeita de CIS registrada"));
+  const n=R.lesions.filter(x=>x.aspecto!=="Cicatriz de RTU prévia").reduce((s,x)=>s+lesN(x),0);
+  if(n&&((d.t_num==="1"&&n>1)||(d.t_num==="2-5"&&n>5)))o.push(T("Número de tumores do checklist ({x}) menor que o registrado no mapa ({n})",{x:d.t_num,n}));
+  const tc=num(d.t_tam_cm);if(d.t_tam&&!numErr(d.t_tam_cm,NUM_RULES.t_tam_cm)&&tc>0&&tamRange(tc)!==d.t_tam)o.push(T("Tamanho do maior tumor ({x}) incompatível com a medida registrada ({n} cm)",{x:d.t_tam,n:dec(tc)}))}
  return o}
 /* fields without which a report can never be issued as final */
 function finalBlockers(){const d=R.d;return[[d.nome,"nome do paciente"],[d.data,"data do exame"],[d.medico,"médico responsável"],[d.crm,"CRM"],[(d.conclusao||"").trim(),"conclusão"]].filter(([v])=>!filled(v)).map(([,l])=>lc(T(l)))}
 function review(kind){return new Promise(res=>{
  if(locked()){res("final");return}
- const items=reviewItems();const pend=items.filter(x=>!x[0]).length;const blk=finalBlockers();
+ const items=reviewItems();const pend=items.filter(x=>!x[0]).length;const blk=finalBlockers();const con=contradictions();
  const ack=el("input",{type:"checkbox",id:"ackPend"});
  const body=el("div",{style:"display:flex;flex-direction:column;gap:12px"},
-  el("ul",{class:"rev"},items.map(([k,t])=>el("li",{class:k?"ok":"bad"},el("i",{"aria-hidden":"true"},k?"✓":"!"),el("span",{},(k?"":T("Pendência: "))+t)))),
+  con.length?el("ul",{class:"rev"},el("li",{class:"revh"},T("Contradições clínicas · impedem a finalização")),con.map(t=>el("li",{class:"contra"},el("i",{"aria-hidden":"true"},"×"),el("span",{},t)))):null,
+  el("ul",{class:"rev"},con.length?el("li",{class:"revh"},T("Pendências")):null,items.map(([k,t])=>el("li",{class:k?"ok":"bad"},el("i",{"aria-hidden":"true"},k?"✓":"!"),el("span",{},(k?"":T("Pendência: "))+t)))),
   pend?el("label",{class:"ackrow",for:"ackPend"},ack,el("span",{},T("Revisei as pendências. O exame está documentado como incompleto de forma justificada e quero emitir assim mesmo."))):el("p",{class:"note"},T("Nenhuma pendência encontrada. Finalizar bloqueia a edição; para alterar depois, é preciso reabrir o laudo.")),
-  blk.length?el("p",{class:"warnbox",style:"margin:0"},T("Não é possível finalizar sem: {x}. Só é possível emitir como rascunho.",{x:blk.join(", ")})):null);
+  blk.length?el("p",{class:"warnbox",style:"margin:0"},T("Não é possível finalizar sem: {x}. Só é possível emitir como rascunho.",{x:blk.join(", ")})):null,
+  con.length?el("p",{class:"warnbox",style:"margin:0"},T("Corrija as contradições clínicas para finalizar. Enquanto isso, só é possível emitir como rascunho.")):null);
  const lbl={pdf:["Gerar PDF como rascunho","Finalizar e gerar PDF"],print:["Imprimir como rascunho","Finalizar e imprimir"],copy:["Copiar como rascunho","Finalizar e copiar"]}[kind];
  dlg({title:pend?T("Revisão do laudo · {n} pendência(s)",{n:pend}):T("Revisão do laudo"),body,
-  buttons:[{label:T(pend?"Voltar e revisar":"Cancelar"),value:null},{label:T(lbl[0]),value:"draft",needs:pend?ack:null},{label:T(lbl[1]),value:"final",cls:"primary",needs:pend?ack:null,disabled:blk.length>0}]}).then(res)})}
+  buttons:[{label:T(pend?"Voltar e revisar":"Cancelar"),value:null},{label:T(lbl[0]),value:"draft",needs:pend?ack:null},{label:T(lbl[1]),value:"final",cls:"primary",needs:pend?ack:null,disabled:blk.length>0||con.length>0}]}).then(res)})}
 async function emit(kind){
  await flush();
  const r=await review(kind);if(!r)return;
+ if(r==="final"&&!locked()&&contradictions().length){toast(T("Corrija as contradições clínicas para finalizar."));return}
  if(r==="final"&&!locked()&&finalBlockers().length){toast(T("Preencha {x} para finalizar.",{x:finalBlockers().join(", ")}));return}
  if(r==="final"&&!locked()){R.status="finalizado";R.finalizedAt=Date.now();R.finalSig=findSig();changed(true);await flush()}
  if(kind==="pdf"){toast(T("Gerando PDF…"));const doc=await makePdf();if(!doc){if(!IN_ARTIFACT){printNow();return}toast(T("Não foi possível carregar o gerador de PDF."));return}await offerFile(fileBase()+".pdf",doc.output("blob"))}
@@ -1125,7 +1166,7 @@ $("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.t
 $("#btnCsv").addEventListener("click",async()=>{await flush();const all=(await store.all()).map(normalize);if(!all.length){toast(T("Não há laudos para exportar."));return}
  const it=rtuItems();
  const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_tumores","n_regioes_acometidas","n_cicatrizes_rtu","cicatrizes_achado","maior_dimensao_tumoral_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao","versao_app","versao_exportacao","idioma_laudo"];
- const rows=all.map(r=>{const sv=R;R=r;const d=r.d;const scar=x=>x.aspecto==="Cicatriz de RTU prévia";const L=r.lesions.filter(x=>!scar(x));const S=r.lesions.filter(scar);const cnt=a=>a.reduce((s,x)=>s+(parseInt(x.numero||"1",10)||1),0);const mx=Math.max(0,...L.map(x=>num(x.tamanho)).filter(x=>x>0));const cisL=r.lesions.some(x=>/CIS/.test(x.aspecto||""));const pend=reviewItems().filter(x=>!x[0]).length;
+ const rows=all.map(r=>{const sv=R;R=r;const d=r.d;const scar=x=>x.aspecto==="Cicatriz de RTU prévia";const L=r.lesions.filter(x=>!scar(x));const S=r.lesions.filter(scar);const cnt=a=>a.reduce((s,x)=>s+lesN(x),0);const mx=Math.max(0,...L.map(lesT).filter(x=>x>0));const cisL=r.lesions.some(x=>/CIS/.test(x.aspecto||""));const pend=reviewItems().filter(x=>!x[0]).length;
   const row={modalidade:MODES[r.mode].short,status:r.status,ano_mes_exame:(d.data||"").slice(0,7),idade:d.idade||"",sexo:d.sexo||"",indicacao:(d.indicacao||[]).join(" | "),antecedente_tumor:d.hist_tu||"",situacao:d.hist_tipo||"",risco_eau:d.risco||"",meses_desde_ultima_rtu:d.ult_rtu?(monthsBetween(d.ult_rtu,d.data)??""):"",bcg:hasBCG(d)?(d.bcg_status||"sim"):"",comparacao_anterior:d.comp_res||"",inspecao:d.inspecao?(d.inspecao==="Incompleta"?"incompleta":"completa"):"",n_tumores:r.lesions.length||r.noLesions?cnt(L):"",n_regioes_acometidas:r.lesions.length||r.noLesions?new Set(L.map(x=>x.local).filter(Boolean)).size:"",n_cicatrizes_rtu:r.lesions.length||r.noLesions?cnt(S):"",cicatrizes_achado:d.cicatriz||"",maior_dimensao_tumoral_cm:mx?String(mx).replace(".",","):"",suspeita_cis:(d.cis_susp==="Sim"||cisL)?"Sim":(d.cis_susp||""),
    checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend,versao_app:r.appVersion||"anterior a 1.3",versao_exportacao:APP_VERSION,idioma_laudo:r.lang||"pt"};
   it.forEach(f=>{row[f.id]=r.mode==="rtu"?(Array.isArray(d[f.id])?d[f.id].join(" | "):d[f.id]||""):""});R=sv;return row});
