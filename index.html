@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>CystoReport</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#1F5E8C">
+<meta name="theme-color" content="#123D57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -21,14 +21,14 @@
   --ok:#1E7A46; --ok-soft:#E3F2E8; --marker:#B23A3A; --map-fill:#FBE7DF; --map-line:#A9675C; --map-trig:#E8B4A4; --map-text:#7A4B43;
   --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  --r:10px;
+  --r:10px; --brand-cysto:#247F99;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E141A; --surface:#151D25; --ink:#E5EBF0; --muted:#94A2AF; --line:#283440;
-  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; --ok:#6FCF97; --ok-soft:#183324; --marker:#D9534F; --map-fill:#3A2622; --map-line:#C98B7F; --map-trig:#5C3A33; --map-text:#E8C5BD; color-scheme:dark}}
+  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; --ok:#6FCF97; --ok-soft:#183324; --marker:#D9534F; --map-fill:#3A2622; --map-line:#C98B7F; --map-trig:#5C3A33; --map-text:#E8C5BD; --brand-cysto:#5CC3D6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E141A; --surface:#151D25; --ink:#E5EBF0; --muted:#94A2AF; --line:#283440;
-  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; --ok:#6FCF97; --ok-soft:#183324; --marker:#D9534F; --map-fill:#3A2622; --map-line:#C98B7F; --map-trig:#5C3A33; --map-text:#E8C5BD; color-scheme:dark}
+  --accent:#73B3E2; --accent-ink:#0A1621; --accent-soft:#1A3044; --alert:#E69A72; --alert-soft:#3A2419; --danger:#F08A80; --ok:#6FCF97; --ok-soft:#183324; --marker:#D9534F; --map-fill:#3A2622; --map-line:#C98B7F; --map-trig:#5C3A33; --map-text:#E8C5BD; --brand-cysto:#5CC3D6; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0}
@@ -40,8 +40,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* top bar */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
 .bar .wrap.top{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brandrow{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{flex:none;display:block;line-height:0}
+.logo svg{width:34px;height:34px;display:block}
+.wm{font-weight:700;letter-spacing:-.005em;color:var(--ink)}
+.wm .c,.brand .wm .c{color:var(--brand-cysto);font-size:inherit;overflow:visible}
+.brand .wm{white-space:nowrap}
+@media (max-width:480px){.brandrow{gap:8px}.bar .logo svg{width:28px;height:28px}body:not(.homeview) .brand .wm{display:none}body:not(.homeview) #hdrPatient{font-size:14px;color:var(--ink)}}
 .brand{display:flex;flex-direction:column;min-width:0;flex:1}
-.brand b{font-size:16px;letter-spacing:.01em}
+.brand b{font-size:17px}
 .brand span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:500;font-size:14px;min-height:38px;white-space:nowrap}
@@ -143,8 +150,10 @@ textarea{min-height:76px;resize:vertical}
 body.homeview main,body.homeview .actions,body.homeview #btnMode{display:none!important}
 #home{padding-block:20px 40px;display:flex;flex-direction:column;gap:12px}
 body:not(.homeview) #home{display:none}
-#home h1{margin:0;font-size:22px}
-#home .sub{margin:0 0 8px;color:var(--muted)}
+#home .hero{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+#home .hero .logo svg{width:60px;height:60px}
+#home h1{margin:0;font-size:28px;line-height:1.1}
+#home .sub{margin:2px 0 0;color:var(--muted)}
 #home h2{font-size:14px;margin:12px 0 2px;color:var(--muted);font-weight:600}
 .mcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px;cursor:pointer}
 .mcard:hover{border-color:var(--accent)}
@@ -226,7 +235,7 @@ fieldset[disabled] .map svg{cursor:default}
 
 <header class="bar">
   <div class="wrap top">
-    <div class="brand"><b>CystoReport</b><span id="hdrPatient">Documentação endoscópica urológica</span></div>
+    <div class="brandrow"><span class="logo" id="hdrLogo" aria-hidden="true"></span><div class="brand"><b class="wm"><span class="c">Cysto</span>Report</b><span id="hdrPatient">Documentação Endoscópica Urológica</span></div></div>
     <button class="modechip" id="btnMode" type="button" title="Trocar a modalidade do exame">Modalidade</button>
     <span class="status hide-s" id="saveState">salvo neste aparelho</span>
     <button class="btn" id="btnNew" type="button" title="Novo laudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span class="hide-s">Novo</span></button>
@@ -706,7 +715,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 window.addEventListener("pagehide",()=>{flush()});
 window.addEventListener("beforeunload",e=>{if(tmr){flush();e.preventDefault();e.returnValue=""}});
 function hdr(){const home=document.body.classList.contains("homeview");
- $("#hdrPatient").replaceChildren(home?"Documentação endoscópica urológica":(R.d.nome||"Novo laudo")+(R.d.data?" · "+fmtDate(R.d.data):""));
+ $("#hdrPatient").replaceChildren(home?"Documentação Endoscópica Urológica":(R.d.nome||"Novo laudo")+(R.d.data?" · "+fmtDate(R.d.data):""));
  if(!home)$("#hdrPatient").append(el("span",{class:"badge "+(locked()?"final":"draft")},locked()?"Finalizado":"Rascunho"));
  $("#btnMode").textContent=MODES[R.mode].short}
 const fmtDate=s=>{if(!s)return"";const[y,m,d]=s.split("-");return d&&m&&y?`${d}/${m}/${y}`:s};
@@ -861,10 +870,13 @@ async function makePdf(){
  const ensure=h=>{if(y+h>BOT){doc.addPage();y=M+4}};
  const accent=[31,94,140];
  /* header: logo + institution (or CystoReport), exam date/place */
- let hx=M;
+ let hx=M;const brandOnly=!st.logo&&!st.inst,mark=await logoPng();
+ if(brandOnly&&mark){doc.addImage(mark,"PNG",M,y-3.5,13,13);hx=M+16}
  if(st.logo){try{const dm=await dimOf(st.logo);const hh=12,ww=Math.min(36,dm[0]/dm[1]*hh);doc.addImage(st.logo,st.logo.startsWith("data:image/png")?"PNG":"JPEG",M,y-2,ww,hh);hx=M+ww+4}catch(e){}}
- doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(...accent);doc.text(doc.splitTextToSize(st.inst||"CystoReport",110)[0],hx,y+3);
- doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110);doc.text(doc.splitTextToSize((st.inst2||"Documentação endoscópica urológica").toUpperCase(),110)[0],hx,y+8);
+ doc.setFont("helvetica","bold");doc.setFontSize(brandOnly?17:14);
+ if(brandOnly){doc.setTextColor(36,127,153);doc.text("Cysto",hx,y+3.5);doc.setTextColor(13);doc.text("Report",hx+doc.getTextWidth("Cysto"),y+3.5)}
+ else{doc.setTextColor(...accent);doc.text(doc.splitTextToSize(st.inst||"CystoReport",110)[0],hx,y+3)}
+ doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(110);doc.text(doc.splitTextToSize((st.inst2||"Documentação Endoscópica Urológica").toUpperCase(),110)[0],hx,y+8.5);
  doc.setFontSize(9);doc.setTextColor(90);const right=[R.d.local,R.d.data?fmtDate(R.d.data):""].filter(Boolean);right.forEach((t,i)=>doc.text(doc.splitTextToSize(t,60)[0],W-M,y+3+i*4.5,{align:"right"}));
  y+=12;doc.setDrawColor(...accent);doc.setLineWidth(.6);doc.line(M,y,W-M,y);y+=7;
  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(20);doc.text(docTitle(),M,y);
@@ -912,8 +924,14 @@ async function makePdf(){
  const pages=doc.getNumberOfPages();const tag=patientTag();
  for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(210);doc.setLineWidth(.2);doc.line(M,H-12,W-M,H-12);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(90);
   doc.text(doc.splitTextToSize(tag,CW-30)[0],M,H-8);doc.text("Página "+i+" de "+pages,W-M,H-8,{align:"right"});
-  doc.setTextColor(locked()?140:166,locked()?140:70,locked()?140:31);doc.text("CystoReport · "+statusLine(),M,H-4.5)}
+  if(mark)doc.addImage(mark,"PNG",M,H-7.3,3.6,3.6);doc.setTextColor(locked()?140:166,locked()?140:70,locked()?140:31);doc.text("CystoReport · "+statusLine(),M+(mark?4.8:0),H-4.5)}
  return doc}
+/* CystoReport logo (same drawing as icons/icon.svg): inline in the app, rasterised for the PDF */
+const LOGO_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#123D57"/><path d="M256 142C236 120 140 112 124 190c-12 60 30 104 100 170v54h64v-54c70-66 112-110 100-170-16-78-112-70-132-48z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M190 204h132M190 248h132M190 292h88" stroke="#70D6CE" stroke-width="22" stroke-linecap="round"/></svg>';
+function logoEl(){const s=el("span",{class:"logo","aria-hidden":"true"});s.innerHTML=LOGO_SVG;return s}
+$("#hdrLogo").innerHTML=LOGO_SVG;
+let _logoPng=null;
+function logoPng(){if(!_logoPng)_logoPng=new Promise(r=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=256;c.getContext("2d").drawImage(im,0,0,256,256);r(c.toDataURL("image/png"))}catch(e){r(null)}};im.onerror=()=>r(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(LOGO_SVG)});return _logoPng}
 const dimOf=src=>new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([4,3]);im.src=src});
 function fileBase(){const n=(R.d.nome||"paciente").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase();return({diag:"cistoscopia",vig:"cistoscopia-vigilancia",rtu:"rtu-bexiga"})[R.mode]+"-"+n+"-"+(R.d.data||today())+(locked()?"":"-rascunho")}
 async function offerFile(filename,data){
@@ -940,7 +958,7 @@ $("#btnCopy").addEventListener("click",()=>emit("copy"));
 /* ---------- home: modality picker ---------- */
 const ico=p=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");s.innerHTML=p;return s};
 async function showHome(){await flush();document.body.classList.add("homeview");const h=$("#home");h.replaceChildren(
- el("h1",{},"CystoReport"),el("p",{class:"sub"},"Documentação endoscópica urológica"),
+ el("div",{class:"hero"},logoEl(),el("div",{},el("h1",{class:"wm"},el("span",{class:"c"},"Cysto"),"Report"),el("p",{class:"sub"},"Documentação Endoscópica Urológica"))),
  el("h2",{},"Selecione o tipo de procedimento"),
  ...Object.entries(MODES).map(([k,m])=>el("button",{type:"button",class:"mcard",onclick:()=>startNew(k)},el("span",{class:"ic"},ico(m.icon)),el("span",{class:"tx"},el("b",{},m.name),el("span",{},m.desc)),el("span",{class:"chev","aria-hidden":"true"},"›"))),
  el("h2",{},"Laudos salvos"),
