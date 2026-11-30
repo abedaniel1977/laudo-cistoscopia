@@ -717,7 +717,13 @@ window.CR_I18N = {
 "Pendências":["Pending items", "Pendientes"],
 "Corrija as contradições clínicas para finalizar. Enquanto isso, só é possível emitir como rascunho.":["Fix the clinical contradictions to finalize. Until then, the report can only be issued as a draft.", "Corrija las contradicciones clínicas para finalizar. Mientras tanto, solo es posible emitir como borrador."],
 "Corrija as contradições clínicas para finalizar.":["Fix the clinical contradictions to finalize.", "Corrija las contradicciones clínicas para finalizar."],
-"Instilação imediata registrada como realizada apesar de perfuração: confirme":["Immediate instillation recorded as given despite perforation: please confirm", "Instilación inmediata registrada como realizada a pesar de perforación: confirme"]
+"Instilação imediata registrada como realizada apesar de perfuração: confirme":["Immediate instillation recorded as given despite perforation: please confirm", "Instilación inmediata registrada como realizada a pesar de perforación: confirme"],
+/* tipos de conclusão (v1.7.0) */
+"conclusão de exame normal":["normal-exam conclusion", "conclusión de examen normal"],
+"conclusão “sem evidência de recidiva”":["“no evidence of recurrence” conclusion", "conclusión “sin evidencia de recidiva”"],
+"{c} com {x}":["{c} with {x}", "{c} con {x}"],
+"Conclusão de exame normal com cicatriz de ressecção registrada: prefira “sem evidência de recidiva”.":["Normal-exam conclusion with a recorded resection scar: prefer “no evidence of recurrence”.", "Conclusión de examen normal con cicatriz de resección registrada: prefiera “sin evidencia de recidiva”."],
+"Conclusão “sem evidência de recidiva” com inspeção vesical incompleta: confirme.":["“No evidence of recurrence” conclusion with incomplete bladder inspection: please confirm.", "Conclusión “sin evidencia de recidiva” con inspección vesical incompleta: confirme."]
 };
 
 /* Seção "Sobre o CystoReport": textos longos, um bloco completo por idioma.
