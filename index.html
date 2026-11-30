@@ -493,7 +493,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.4.0";
+const APP_VERSION="1.4.1";
 function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
  if(!r.mode)r.mode=r.d.rtu==="Sim"?"rtu":(r.d.hist_tu==="Sim"&&Array.isArray(r.d.indicacao)&&r.d.indicacao.includes("Seguimento de tumor vesical")?"vig":"diag");
  if(!r.status)r.status="rascunho";if(!r.photoLayout)r.photoLayout=2;
@@ -766,19 +766,24 @@ const dec=v=>LANG==="en"?String(v).replace(",","."):String(v).replace(".",",");
 function val(f){const v=R.d[f.id];if(Array.isArray(v))return tv(v,f.id).join(", ");if(v==null||v==="")return"";if(f.type==="date"){const s=fmtDate(v);if(f.since){const t=sinceText(v);return t?s+" ("+t+")":s}return s}if(f.suf)return dec(v)+" "+T(f.suf);return f.options?String(tv(v,f.id)):String(v)}
 /* what was done to the lesion, as a participle */
 const LES_PROC_TXT={"Biópsia":["biópsia realizada","biopsied","biopsiada"],"Fulguração":["fulguração realizada","fulgurated","fulgurada"],"Biópsia + fulguração":["biópsia + fulguração realizada","biopsied and fulgurated","biopsiada y fulgurada"],"Ressecção (RTU)":["ressecada","resected","resecada"]};
+/* plural agreement for several lesions (PT/ES adjectives agree with "lesões/lesiones") */
+const LES_ASP_PL={"Papilífera":{pt:"papilíferas",es:"papilares"},"Séssil / sólida":{pt:"sésseis / sólidas",es:"sésiles / sólidas"},"Plana, eritematosa (suspeita de CIS)":{pt:"planas, eritematosas (suspeitas de CIS)",es:"planas, eritematosas (sospechosas de CIS)"},"Ulcerada":{pt:"ulceradas",es:"ulceradas"}};
+const PL_WORD={"pediculada":"pediculadas","próxima":"próximas","distante":"distantes","envolve":"envolvem","compromete":"comprometen","ressecada":"ressecadas","resecada":"resecadas","biopsiada":"biopsiadas","fulgurada":"fulguradas"};
 const LI=()=>LANG==="en"?1:LANG==="es"?2:0;
 function lesionText(L,i,bladder){const n=parseInt(L.numero||"1",10)||1;const asp=L.aspecto?lc(T(L.aspecto)):"";let t;
  if(LANG==="en"){/* English: descriptor before the noun ("flat, erythematous lesion (suspicious for CIS)") */
   const noun=(bladder?"bladder ":"")+(n>1?"lesions":"lesion");
   if(L.aspecto==="Cicatriz de RTU prévia")t=(n>1?n+" scars":"Scar")+" from previous TURBT";
   else t=cap((n>1?n+" ":"")+(asp?asp.replace(/^(.*?)( \(.*\))?$/,(m,a,b)=>a+" "+noun+(b||"")):noun))}
- else t=(n>1?n+" "+T("lesões"):T("Lesão")+(bladder?" vesical":""))+(asp?" "+asp:"");
+ else if(L.aspecto==="Cicatriz de RTU prévia")t=n>1?n+" "+({pt:"cicatrizes de RTU prévia",es:"cicatrices de RTU previa"})[LANG]:T("Cicatriz de RTU prévia");
+ else t=(n>1?n+" "+T("lesões")+(bladder?({pt:" vesicais",es:" vesicales"})[LANG]:"")+(L.aspecto?" "+(LES_ASP_PL[L.aspecto]||{})[LANG]:""):T("Lesão")+(bladder?" vesical":"")+(asp?" "+asp:""));
  if(L.local){const loc=lc(T(L.local));const bare=L.local==="Dentro de divertículo"||/^Junto/.test(L.local);t+=bare?" "+loc:({pt:" em ",en:" in the ",es:" en "})[LANG]+loc}
  const x=[];
  if(L.tamanho)x.push(({pt:[n>1?"a maior com ":"com ",""],en:[n>1?"largest ":"",""],es:[n>1?"la mayor de ":"de ",""]})[LANG][0]+dec(L.tamanho)+" cm");
- if(L.base&&L.base!=="Não avaliada")x.push(lc(T(L.base)));
- if(L.meato_rel)x.push(lc(T(L.meato_rel)));
- if(L.proc&&L.proc!=="Nenhum"&&LES_PROC_TXT[L.proc])x.push(LES_PROC_TXT[L.proc][LI()]);
+ const pl=w=>n>1&&LANG!=="en"?w.replace(/^(\S+)/,m=>PL_WORD[m]||m):w;
+ if(L.base&&L.base!=="Não avaliada")x.push(pl(lc(T(L.base))));
+ if(L.meato_rel)x.push(pl(lc(T(L.meato_rel))));
+ if(L.proc&&L.proc!=="Nenhum"&&LES_PROC_TXT[L.proc])x.push(pl(LES_PROC_TXT[L.proc][LI()]));
  if(L.obs)x.push(L.obs);
  return t+(x.length?", "+x.join(", "):"")+(L.indice?" "+T("(lesão índice)"):"")}
 function figsOf(i){return R.photos.filter(isEndo).map((p,j)=>[p,j]).filter(([p])=>String(p.lesao)===String(i+1)).map(([,j])=>j+1)}
