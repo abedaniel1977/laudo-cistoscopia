@@ -319,7 +319,7 @@ const SECTIONS=[
   S("local","Local / serviço","text"),
   S("solicitante","Médico solicitante","text")]},
  {id:"indic",title:"Indicação",fields:[
-  S("indicacao","Indicação","chips",{w2:1,options:["Hematúria macroscópica","Hematúria microscópica","Seguimento de tumor vesical","Sintomas do trato urinário inferior","ITU de repetição","Suspeita de estenose de uretra","Retirada de cateter duplo J","Dor pélvica / suspeita de cistite intersticial","Avaliação pré-operatória","Suspeita de fístula","Citologia oncótica alterada"]}),
+  S("indicacao","Indicação","chips",{w2:1,options:["Hematúria macroscópica","Hematúria microscópica","Seguimento de tumor vesical","Sintomas do trato urinário inferior","ITU de repetição","Suspeita de estenose de uretra","Retirada de cateter duplo J","Dor pélvica / suspeita de cistite intersticial","Avaliação pré-operatória","Suspeita de fístula","Citologia urinária alterada"]}),
   S("indicacao_obs","Detalhes da indicação","textarea",{w2:1})]},
  {id:"antec",title:"Antecedentes e exames prévios",fields:[
   S("hist_tu","Antecedente de tumor vesical","seg",{options:["Não","Sim"]}),
@@ -330,7 +330,7 @@ const SECTIONS=[
   S("trat_ves","Tratamento intravesical prévio","chips",{w2:1,options:["Nenhum","Instilação única pós-RTU","Quimioterapia intravesical","Mitomicina C","Gencitabina","Gencitabina + docetaxel","BCG (indução)","BCG (manutenção)","Outra terapia intravesical"],normal:["Nenhum"],nofill:1,show:d=>d.hist_tu==="Sim"}),
   S("trat_ult","Data da última instilação","date",{show:d=>d.hist_tu==="Sim"&&Array.isArray(d.trat_ves)&&d.trat_ves.some(x=>x!=="Nenhum")}),
   S("bcg_n","Instilações de BCG realizadas","number",{suf:"doses",show:d=>d.hist_tu==="Sim"&&hasBCG(d)}),
-  S("bcg_status","Situação do BCG","select",{options:["Em curso","Esquema completo","Interrompido por toxicidade","Interrompido por outro motivo","Doença BCG-irresponsiva"],show:d=>d.hist_tu==="Sim"&&hasBCG(d)}),
+  S("bcg_status","Situação do BCG","select",{options:["Em curso","Esquema completo","Interrompido por toxicidade","Interrompido por outro motivo","Doença não responsiva ao BCG (BCG-unresponsive)"],show:d=>d.hist_tu==="Sim"&&hasBCG(d)}),
   S("utuc","Tumor do trato urinário superior","select",{options:["Sem antecedente","Antecedente de tumor do trato superior","Em investigação"]}),
   S("urotc","Uro-TC","select",{options:["Normal","Alterada","Não realizada"]}),
   S("cit_prev","Citologia urinária prévia","select",{options:["Negativa (Paris 2)","Células atípicas (Paris 3)","Suspeita para alto grau (Paris 4)","Positiva para alto grau (Paris 5)","Não realizada"]}),
@@ -372,7 +372,7 @@ const SECTIONS=[
   S("capacidade","Capacidade vesical","number",{suf:"mL"}),
   S("mucosa","Mucosa","chips",{w2:1,options:["Normal","Hiperemia difusa","Hiperemia focal","Edema bolhoso","Cistite cística / glandular","Leucoplasia","Áreas aveludadas","Hipervascularização","Telangiectasias","Glomerulações"],normal:["Normal"]}),
   S("trab","Trabeculação","seg",{w2:1,options:["Ausente","Leve","Moderada","Acentuada"],normal:"Ausente"}),
-  S("celas","Celas / divertículos","select",{options:["Ausentes","Celas","Divertículo único","Divertículos múltiplos"],normal:"Ausentes"}),
+  S("celas","Divertículos","select",{options:["Ausentes","Divertículo único","Divertículos múltiplos"],normal:"Ausentes"}),
   S("div_local","Localização dos divertículos","text",{show:d=>/Divert/.test(d.celas||"")}),
   S("litiase","Litíase vesical","select",{options:["Ausente","Presente"],normal:"Ausente"}),
   S("litiase_desc","Cálculos (número e tamanho)","text",{show:d=>d.litiase==="Presente"}),
@@ -464,9 +464,15 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
+const APP_VERSION="1.3.0";
 function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
  if(!r.mode)r.mode=r.d.rtu==="Sim"?"rtu":(r.d.hist_tu==="Sim"&&Array.isArray(r.d.indicacao)&&r.d.indicacao.includes("Seguimento de tumor vesical")?"vig":"diag");
- if(!r.status)r.status="rascunho";if(!r.photoLayout)r.photoLayout=2;return r}
+ if(!r.status)r.status="rascunho";if(!r.photoLayout)r.photoLayout=2;
+ /* terminology migrations from earlier versions */
+ const d=r.d;if(Array.isArray(d.indicacao))d.indicacao=d.indicacao.map(x=>x==="Citologia oncótica alterada"?"Citologia urinária alterada":x);
+ if(d.bcg_status==="Doença BCG-irresponsiva")d.bcg_status="Doença não responsiva ao BCG (BCG-unresponsive)";
+ if(d.celas==="Celas")d.celas="";
+ return r}
 let R=blank();
 const locked=()=>R.status==="finalizado";
 const male=()=>R.d.sexo!=="Feminino";
@@ -708,7 +714,7 @@ $("#lightbox").addEventListener("click",()=>$("#lightbox").hidden=true);
 /* ---------- save (debounced, flushed before switching report or leaving) ---------- */
 let tmr=null,saving=null;
 function changed(rerender){R.updated=Date.now();if(R.mode==="rtu")R.d.rtu="Sim";syncRtu();$("#saveState").textContent="salvando…";if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}else{updConcWarn();updRtuCount()}clearTimeout(tmr);tmr=setTimeout(()=>{tmr=null;save()},500)}
-function save(){const snap=JSON.parse(JSON.stringify(R));const p=prefs.get();PREF_GLOBAL.forEach(k=>{if(snap.d[k])p[k]=snap.d[k]});PREF_MODE.forEach(k=>{if(snap.d[k])p[snap.mode+":"+k]=snap.d[k]});prefs.set(p);
+function save(){R.appVersion=APP_VERSION;const snap=JSON.parse(JSON.stringify(R));const p=prefs.get();PREF_GLOBAL.forEach(k=>{if(snap.d[k])p[k]=snap.d[k]});PREF_MODE.forEach(k=>{if(snap.d[k])p[snap.mode+":"+k]=snap.d[k]});prefs.set(p);
  saving=store.put(snap).then(ok=>{prefs.setLast(snap.id);$("#saveState").textContent=ok?"salvo neste aparelho":"não salvo (armazenamento bloqueado)";return ok});return saving}
 async function flush(){if(tmr){clearTimeout(tmr);tmr=null;await save()}else if(saving)await saving}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
@@ -827,19 +833,23 @@ function reviewItems(){const d=R.d,o=[];const ok=(t)=>o.push([true,t]),bad=(t)=>
   if(hasBiopsy()||d.t_biop==="Sim"){R.frascos.some(F=>F.desc)?ok("Frascos para anatomopatológico identificados"):bad("Nenhum frasco para anatomopatológico identificado")}}
  if(R.mode==="vig"&&!filled(d.comp_res))bad("Comparação com o exame anterior não registrada");
  return o}
+/* fields without which a report can never be issued as final */
+function finalBlockers(){const d=R.d;return[[d.nome,"nome do paciente"],[d.data,"data do exame"],[d.medico,"médico responsável"],[d.crm,"CRM"],[(d.conclusao||"").trim(),"conclusão"]].filter(([v])=>!filled(v)).map(([,l])=>l)}
 function review(actionLabel){return new Promise(res=>{
  if(locked()){res("final");return}
- const items=reviewItems();const pend=items.filter(x=>!x[0]).length;
+ const items=reviewItems();const pend=items.filter(x=>!x[0]).length;const blk=finalBlockers();
  const ack=el("input",{type:"checkbox",id:"ackPend"});
  const body=el("div",{style:"display:flex;flex-direction:column;gap:12px"},
   el("ul",{class:"rev"},items.map(([k,t])=>el("li",{class:k?"ok":"bad"},el("i",{"aria-hidden":"true"},k?"✓":"!"),el("span",{},(k?"":"Pendência: ")+t)))),
-  pend?el("label",{class:"ackrow",for:"ackPend"},ack,el("span",{},"Revisei as pendências. O exame está documentado como incompleto de forma justificada e quero emitir assim mesmo.")):el("p",{class:"note"},"Nenhuma pendência encontrada. Finalizar bloqueia a edição; para alterar depois, é preciso reabrir o laudo."));
+  pend?el("label",{class:"ackrow",for:"ackPend"},ack,el("span",{},"Revisei as pendências. O exame está documentado como incompleto de forma justificada e quero emitir assim mesmo.")):el("p",{class:"note"},"Nenhuma pendência encontrada. Finalizar bloqueia a edição; para alterar depois, é preciso reabrir o laudo."),
+  blk.length?el("p",{class:"warnbox",style:"margin:0"},"Não é possível finalizar sem: "+blk.join(", ")+". Só é possível emitir como rascunho."):null);
  dlg({title:pend?"Revisão do laudo · "+pend+" pendência(s)":"Revisão do laudo",body,
-  buttons:[{label:pend?"Voltar e revisar":"Cancelar",value:null},{label:actionLabel+" como rascunho",value:"draft",needs:pend?ack:null},{label:"Finalizar e "+actionLabel.charAt(0).toLowerCase()+actionLabel.slice(1),value:"final",cls:"primary",needs:pend?ack:null}]}).then(res)})}
+  buttons:[{label:pend?"Voltar e revisar":"Cancelar",value:null},{label:actionLabel+" como rascunho",value:"draft",needs:pend?ack:null},{label:"Finalizar e "+actionLabel.charAt(0).toLowerCase()+actionLabel.slice(1),value:"final",cls:"primary",needs:pend?ack:null,disabled:blk.length>0}]}).then(res)})}
 async function emit(kind){
  await flush();
  const label={pdf:"Gerar PDF",print:"Imprimir",copy:"Copiar"}[kind];
  const r=await review(label);if(!r)return;
+ if(r==="final"&&!locked()&&finalBlockers().length){toast("Preencha "+finalBlockers().join(", ")+" para finalizar.");return}
  if(r==="final"&&!locked()){R.status="finalizado";R.finalizedAt=Date.now();R.finalSig=findSig();changed(true);await flush()}
  if(kind==="pdf"){toast("Gerando PDF…");const doc=await makePdf();if(!doc){if(!IN_ARTIFACT){printNow();return}toast("Não foi possível carregar o gerador de PDF.");return}await offerFile(fileBase()+".pdf",doc.output("blob"))}
  else if(kind==="print")printNow();
@@ -924,7 +934,7 @@ async function makePdf(){
  const pages=doc.getNumberOfPages();const tag=patientTag();
  for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(210);doc.setLineWidth(.2);doc.line(M,H-12,W-M,H-12);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(90);
   doc.text(doc.splitTextToSize(tag,CW-30)[0],M,H-8);doc.text("Página "+i+" de "+pages,W-M,H-8,{align:"right"});
-  if(mark)doc.addImage(mark,"PNG",M,H-7.3,3.6,3.6);doc.setTextColor(locked()?140:166,locked()?140:70,locked()?140:31);doc.text("CystoReport · "+statusLine(),M+(mark?4.8:0),H-4.5)}
+  if(mark)doc.addImage(mark,"PNG",M,H-7.3,3.6,3.6);doc.setTextColor(locked()?140:166,locked()?140:70,locked()?140:31);doc.text("CystoReport v"+APP_VERSION+" · "+statusLine(),M+(mark?4.8:0),H-4.5)}
  return doc}
 /* CystoReport logo (same drawing as icons/icon.svg): inline in the app, rasterised for the PDF */
 const LOGO_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#123D57"/><path d="M256 142C236 120 140 112 124 190c-12 60 30 104 100 170v54h64v-54c70-66 112-110 100-170-16-78-112-70-132-48z" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><path d="M190 204h132M190 248h132M190 292h88" stroke="#70D6CE" stroke-width="22" stroke-linecap="round"/></svg>';
@@ -1015,10 +1025,10 @@ $("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.t
 /* anonymised CSV for quality / research (no name, record number, birth date, place or physician) */
 $("#btnCsv").addEventListener("click",async()=>{await flush();const all=(await store.all()).map(normalize);if(!all.length){toast("Não há laudos para exportar.");return}
  const it=rtuItems();
- const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_lesoes","maior_lesao_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao"];
- const rows=all.map(r=>{const sv=R;R=r;const d=r.d;const L=r.lesions;const mx=Math.max(0,...L.map(x=>num(x.tamanho)).filter(x=>x>0));const pend=reviewItems().filter(x=>!x[0]).length;
-  const row={modalidade:MODES[r.mode].short,status:r.status,ano_mes_exame:(d.data||"").slice(0,7),idade:d.idade||"",sexo:d.sexo||"",indicacao:(d.indicacao||[]).join(" | "),antecedente_tumor:d.hist_tu||"",situacao:d.hist_tipo||"",risco_eau:d.risco||"",meses_desde_ultima_rtu:d.ult_rtu?(monthsBetween(d.ult_rtu,d.data)??""):"",bcg:hasBCG(d)?(d.bcg_status||"sim"):"",comparacao_anterior:d.comp_res||"",inspecao:d.inspecao?(d.inspecao==="Incompleta"?"incompleta":"completa"):"",n_lesoes:L.length,maior_lesao_cm:mx||"",suspeita_cis:d.cis_susp||"",
-   checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend};
+ const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_tumores","n_regioes_acometidas","n_cicatrizes_rtu","cicatrizes_achado","maior_dimensao_tumoral_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao","versao_app","versao_exportacao"];
+ const rows=all.map(r=>{const sv=R;R=r;const d=r.d;const scar=x=>x.aspecto==="Cicatriz de RTU prévia";const L=r.lesions.filter(x=>!scar(x));const S=r.lesions.filter(scar);const cnt=a=>a.reduce((s,x)=>s+(parseInt(x.numero||"1",10)||1),0);const mx=Math.max(0,...L.map(x=>num(x.tamanho)).filter(x=>x>0));const cisL=r.lesions.some(x=>/CIS/.test(x.aspecto||""));const pend=reviewItems().filter(x=>!x[0]).length;
+  const row={modalidade:MODES[r.mode].short,status:r.status,ano_mes_exame:(d.data||"").slice(0,7),idade:d.idade||"",sexo:d.sexo||"",indicacao:(d.indicacao||[]).join(" | "),antecedente_tumor:d.hist_tu||"",situacao:d.hist_tipo||"",risco_eau:d.risco||"",meses_desde_ultima_rtu:d.ult_rtu?(monthsBetween(d.ult_rtu,d.data)??""):"",bcg:hasBCG(d)?(d.bcg_status||"sim"):"",comparacao_anterior:d.comp_res||"",inspecao:d.inspecao?(d.inspecao==="Incompleta"?"incompleta":"completa"):"",n_tumores:r.lesions.length||r.noLesions?cnt(L):"",n_regioes_acometidas:r.lesions.length||r.noLesions?new Set(L.map(x=>x.local).filter(Boolean)).size:"",n_cicatrizes_rtu:r.lesions.length||r.noLesions?cnt(S):"",cicatrizes_achado:d.cicatriz||"",maior_dimensao_tumoral_cm:mx?dec(mx):"",suspeita_cis:(d.cis_susp==="Sim"||cisL)?"Sim":(d.cis_susp||""),
+   checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend,versao_app:r.appVersion||"anterior a 1.3",versao_exportacao:APP_VERSION};
   it.forEach(f=>{row[f.id]=r.mode==="rtu"?(Array.isArray(d[f.id])?d[f.id].join(" | "):d[f.id]||""):""});R=sv;return row});
  const q=v=>{const s=String(v==null?"":v);return/[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const csv="﻿"+cols.join(";")+"\n"+rows.map(r=>cols.map(c=>q(r[c])).join(";")).join("\n");
@@ -1063,7 +1073,7 @@ let dlgDone=null;
 function dlg({title,body,buttons}){return new Promise(res=>{if(dlgDone)dlgDone(null);$("#dlgT").textContent=title;const B=$("#dlgB");B.replaceChildren(typeof body==="string"?el("p",{},body):body);
  const row=$("#dlgR");row.replaceChildren();const close=v=>{$("#dlg").hidden=true;dlgDone=null;res(v)};dlgDone=close;
  buttons.forEach(b=>{const bt=el("button",{type:"button",class:"btn"+(b.cls?" "+b.cls:""),disabled:b.disabled||null},b.label);
-  if(b.needs){const upd=()=>{bt.disabled=!b.needs.checked};upd();b.needs.addEventListener("change",upd)}
+  if(b.needs){const upd=()=>{bt.disabled=!!b.disabled||!b.needs.checked};upd();b.needs.addEventListener("change",upd)}
   bt.addEventListener("click",async()=>{if(b.check&&!(await b.check()))return;close(b.value)});row.append(bt)});
  $("#dlg").hidden=false;const f=B.querySelector("input:not([type=checkbox]),select")||row.lastChild;setTimeout(()=>f&&f.focus(),30)})}
 function ask(msg,fn,yes="Confirmar",no){dlg({title:"Confirmar",body:msg,buttons:[{label:"Cancelar",value:false},{label:yes,value:true,cls:"primary"}]}).then(v=>{if(v)fn&&fn();else no&&no()})}
