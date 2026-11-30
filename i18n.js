@@ -341,7 +341,7 @@ window.CR_I18N = {
 
 /* checklist de RTU */
 "Checklist RTU de bexiga":["TURBT checklist","Checklist de RTU de vejiga"],
-"Checklist RTU de bexiga (MSKCC, Herr e Anderson; complementos JSUO)":["TURBT checklist (MSKCC, Herr and Anderson; JSUO additions)","Checklist de RTU de vejiga (MSKCC, Herr y Anderson; complementos JSUO)"],
+"Checklist RTU de bexiga (MSKCC, Herr e Anderson; itens complementares)":["TURBT checklist (MSKCC, Herr and Anderson; supplementary items)","Checklist de RTU de vejiga (MSKCC, Herr y Anderson; ítems complementarios)"],
 "Técnica de RTU":["TURBT technique","Técnica de RTU"],
 "Ressecção em bloco":["En bloc resection","Resección en bloque"],
 "Ressecção com alça (fragmentada)":["Loop resection (piecemeal)","Resección con asa (fragmentada)"],
@@ -720,7 +720,7 @@ pt:{
  respTxt:"O CystoReport é uma ferramenta de apoio à documentação de exames endoscópicos. Ele não emite diagnóstico nem substitui o julgamento clínico. Todo laudo, inclusive a conclusão sugerida automaticamente, deve ser revisado pelo médico que realizou o exame, a quem cabem integralmente a responsabilidade pelo seu conteúdo, pela assinatura e pelas condutas dele decorrentes.",
  refs:"Referências científicas e diretrizes",
  refsIntro:"Os campos, as categorias e a terminologia do app seguem as publicações abaixo. As diretrizes são atualizadas periodicamente; consulte sempre a versão vigente.",
- uses:{nmibc:"Câncer de bexiga não músculo-invasivo, CIS, cistoscopia com NBI/PDD e terapia intravesical.",risk:"Grupos de risco EAU (baixo, intermediário, alto e muito alto).",aua:"Avaliação, vigilância cistoscópica e tratamento do câncer de bexiga não músculo-invasivo.",bcg:"Definição de doença não responsiva ao BCG (BCG-unresponsive).",turbt:"Checklist de RTU de bexiga em 10 itens (MSKCC).",paris:"Categorias de citologia urinária (Paris 2 a 5).",ajcc:"Estadiamento clínico TNM (cTx a cT4)."},
+ uses:{nmibc:"Câncer de bexiga não músculo-invasivo, CIS, cistoscopia com NBI/PDD, terapia intravesical; re-RTU, biópsias adicionais e instilação imediata pós-RTU.",risk:"Grupos de risco EAU (baixo, intermediário, alto e muito alto).",aua:"Avaliação, vigilância cistoscópica e tratamento do câncer de bexiga não músculo-invasivo.",bcg:"Definição de doença não responsiva ao BCG (BCG-unresponsive).",turbt:"Checklist de RTU de bexiga em 10 itens (MSKCC).",paris:"Categorias de citologia urinária (Paris 2 a 5).",ajcc:"Estadiamento clínico TNM (cTx a cT4)."},
  privacy:"Política de privacidade",
  privacyP:[
   "O CystoReport não coleta, não recebe e não armazena em servidores os dados digitados. Não há cadastro, conta de usuário, publicidade nem ferramentas de análise de uso.",
@@ -756,7 +756,7 @@ en:{
  respTxt:"CystoReport is a tool to support the documentation of endoscopic procedures. It does not make diagnoses and does not replace clinical judgment. Every report, including the automatically suggested conclusion, must be reviewed by the physician who performed the procedure, who bears full responsibility for its content, its signature and any resulting clinical decisions.",
  refs:"Scientific references and guidelines",
  refsIntro:"The app's fields, categories and terminology follow the publications below. Guidelines are updated periodically; always consult the current version.",
- uses:{nmibc:"Non-muscle-invasive bladder cancer, CIS, NBI/PDD cystoscopy and intravesical therapy.",risk:"EAU risk groups (low, intermediate, high and very high).",aua:"Evaluation, cystoscopic surveillance and treatment of non-muscle-invasive bladder cancer.",bcg:"Definition of BCG-unresponsive disease.",turbt:"10-item TURBT checklist (MSKCC).",paris:"Urine cytology categories (Paris 2 to 5).",ajcc:"Clinical TNM staging (cTx to cT4)."},
+ uses:{nmibc:"Non-muscle-invasive bladder cancer, CIS, NBI/PDD cystoscopy, intravesical therapy; re-TURBT, additional biopsies and immediate post-TURBT instillation.",risk:"EAU risk groups (low, intermediate, high and very high).",aua:"Evaluation, cystoscopic surveillance and treatment of non-muscle-invasive bladder cancer.",bcg:"Definition of BCG-unresponsive disease.",turbt:"10-item TURBT checklist (MSKCC).",paris:"Urine cytology categories (Paris 2 to 5).",ajcc:"Clinical TNM staging (cTx to cT4)."},
  privacy:"Privacy policy",
  privacyP:[
   "CystoReport does not collect, receive or store on any server the data you enter. There is no sign-up, user account, advertising or usage analytics.",
@@ -792,7 +792,7 @@ es:{
  respTxt:"CystoReport es una herramienta de apoyo a la documentación de exámenes endoscópicos. No emite diagnósticos ni sustituye el juicio clínico. Todo informe, incluida la conclusión sugerida automáticamente, debe ser revisado por el médico que realizó el examen, a quien corresponde íntegramente la responsabilidad por su contenido, por la firma y por las conductas que de él se deriven.",
  refs:"Referencias científicas y guías",
  refsIntro:"Los campos, las categorías y la terminología de la app siguen las publicaciones abajo. Las guías se actualizan periódicamente; consulte siempre la versión vigente.",
- uses:{nmibc:"Cáncer de vejiga no músculo-invasivo, CIS, cistoscopia con NBI/PDD y terapia intravesical.",risk:"Grupos de riesgo de la EAU (bajo, intermedio, alto y muy alto).",aua:"Evaluación, vigilancia cistoscópica y tratamiento del cáncer de vejiga no músculo-invasivo.",bcg:"Definición de enfermedad no respondedora a BCG (BCG-unresponsive).",turbt:"Checklist de RTU de vejiga de 10 ítems (MSKCC).",paris:"Categorías de citología urinaria (París 2 a 5).",ajcc:"Estadificación clínica TNM (cTx a cT4)."},
+ uses:{nmibc:"Cáncer de vejiga no músculo-invasivo, CIS, cistoscopia con NBI/PDD, terapia intravesical; re-RTU, biopsias adicionales e instilación inmediata post-RTU.",risk:"Grupos de riesgo de la EAU (bajo, intermedio, alto y muy alto).",aua:"Evaluación, vigilancia cistoscópica y tratamiento del cáncer de vejiga no músculo-invasivo.",bcg:"Definición de enfermedad no respondedora a BCG (BCG-unresponsive).",turbt:"Checklist de RTU de vejiga de 10 ítems (MSKCC).",paris:"Categorías de citología urinaria (París 2 a 5).",ajcc:"Estadificación clínica TNM (cTx a cT4)."},
  privacy:"Política de privacidad",
  privacyP:[
   "CystoReport no recoge, no recibe y no almacena en servidores los datos introducidos. No hay registro, cuenta de usuario, publicidad ni herramientas de análisis de uso.",

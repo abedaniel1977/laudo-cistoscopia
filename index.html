@@ -807,7 +807,7 @@ function reportSections(){
   else if(sec.custom==="frascos"){R.frascos.forEach((F,i)=>{if(F.desc)lines.push({label:T("Frasco {n}",{n:i+1}),text:F.desc})})}
   else if(sec.id==="meatos"){[["d","Direito"],["e","Esquerdo"]].forEach(([k,n])=>{const v=["pos","forma","efl"].map(x=>R.d["m"+k+"_"+x]?tv(R.d["m"+k+"_"+x],"m"+k+"_"+x):"").filter(Boolean);if(v.length)lines.push({label:T(n),text:cap(lc(v.join(", ")))})})}
   else sec.fields.forEach(f=>{if(!vis(f))return;if(f.id==="t_tam_cm")return;if(f.id==="t_tam"&&R.d.t_tam_cm){lines.push({label:T(f.label),text:dec(R.d.t_tam_cm)+" cm"+(R.d.t_tam?" ("+tv(R.d.t_tam,"t_tam")+")":"")});return}if(["medico","crm","rqe"].includes(f.id))return;const v=val(f);if(!v||R.d[f.id]==="Não se aplica")return;if(/_obs$/.test(f.id)||f.id==="conclusao")lines.push({label:T(f.id==="conclusao"?"Conclusão":f.label),text:v,block:1});else lines.push({label:T(f.label),text:v})});
-  if(lines.length)out.push({id:sec.id,title:sec.id==="rtu"?T("Checklist RTU de bexiga (MSKCC, Herr e Anderson; complementos JSUO)"):secTitle(sec),lines})});
+  if(lines.length)out.push({id:sec.id,title:sec.id==="rtu"?T("Checklist RTU de bexiga (MSKCC, Herr e Anderson; itens complementares)"):secTitle(sec),lines})});
  return out}
 /* [label shown, value, stable key] */
 function identLines(){const d=R.d,a=[];const p=(k,v)=>a.push([T(k),v,k]);if(d.nome)p("Paciente",d.nome);const id=[];if(d.idade)id.push(T("{n} anos",{n:d.idade}));if(d.sexo)id.push(lc(T(d.sexo)));if(id.length)p("Idade / sexo",id.join(", "));if(d.nasc)p("Nascimento",fmtDate(d.nasc));if(d.prontuario)p("Prontuário",d.prontuario);if(d.convenio)p("Convênio",d.convenio);if(d.data)p("Data do exame",fmtDate(d.data));if(d.local)p("Local",d.local);if(d.solicitante)p("Solicitante",d.solicitante);return a}
