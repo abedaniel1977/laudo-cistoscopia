@@ -11,11 +11,11 @@ root = pathlib.Path(__file__).resolve().parent.parent
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "laudo-cistoscopia-offline.html"
 html = (root / "index.html").read_text(encoding="utf-8")
 jspdf = (root / "jspdf.umd.min.js").read_text(encoding="utf-8")
-icon = base64.b64encode((root / "icons/icon.svg").read_bytes()).decode()
+icon = base64.b64encode((root / "icons/favicon.svg").read_bytes()).decode()
 
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "")
-html = html.replace('<link rel="apple-touch-icon" href="icons/icon-192.png">\n', "")
-html = html.replace('href="icons/icon.svg"', f'href="data:image/svg+xml;base64,{icon}"')
+html = html.replace('<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n', "")
+html = html.replace('href="icons/favicon.svg"', f'href="data:image/svg+xml;base64,{icon}"')
 html = html.replace('<script src="jspdf.umd.min.js"></script>', "<script>" + jspdf.replace("</script", "<\\/script") + "</script>")
 html = re.sub(r'<script>if\("serviceWorker" in navigator.*?</script>\n', "", html, flags=re.S)
 out.write_text(html, encoding="utf-8")
