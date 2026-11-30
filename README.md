@@ -16,6 +16,7 @@ Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no comp
 - "Preencher achados normais" pede confirmação antes de substituir lesões ou achados já registrados, com a opção de preencher só os campos vazios.
 - Aviso quando a conclusão fica **desatualizada** ou **incompatível** com os achados.
 - **Revisão obrigatória** antes de gerar PDF, imprimir ou copiar, com lista de pendências. É possível emitir um exame justificadamente incompleto, marcando que as pendências foram revisadas.
+- A emissão definitiva (finalizar) exige nome do paciente, data do exame, médico responsável, CRM e conclusão; sem eles, só como rascunho.
 - Status **rascunho / finalizado**: o laudo finalizado fica bloqueado para edição até ser reaberto; o PDF de rascunho sai marcado como tal.
 - Salvamento automático, com gravação imediata antes de trocar de paciente, abrir a lista ou sair do app.
 
@@ -31,7 +32,7 @@ Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (I
 
 - **Backup com senha**: o backup pode ser criptografado (AES-256-GCM, chave PBKDF2-SHA256). Sem a senha não há como recuperar o conteúdo. Ao restaurar, laudos mais recentes já existentes no aparelho são mantidos.
 - **Bloqueio por PIN e inatividade** (Configurações): impede o acesso casual ao app. Não criptografa os dados do navegador; use também o bloqueio de tela do aparelho.
-- **CSV anonimizado**: exporta indicadores (modalidade, checklist de RTU, pendências etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
+- **CSV anonimizado**: exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
 - O navegador não deve ser o único repositório: o laudo finalizado deve ser incorporado ao prontuário institucional.
 
 ## Como usar
