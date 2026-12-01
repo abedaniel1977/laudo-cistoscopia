@@ -1,0 +1,16 @@
+CystoReport — Copyright © 2026 Daniel Kanda Abe
+
+All rights reserved.
+
+Unauthorized reproduction, modification, redistribution or commercial
+exploitation of this software is prohibited, except as expressly authorized
+by the copyright holder or permitted by applicable law.
+
+The CystoReport name and logo belong to the copyright holder.
+
+Third-party components
+----------------------
+jspdf.umd.min.js — jsPDF 2.5.1, Copyright (c) 2010-2021 James Hall and
+contributors (https://github.com/MrRio/jsPDF). Distributed under the MIT
+License, reproduced in the header of that file. Those terms apply to that file
+only and are not changed by this notice.

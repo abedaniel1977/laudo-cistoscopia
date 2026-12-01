@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- CystoReport — Copyright © 2026 Daniel Kanda Abe. All rights reserved. See LICENSE. -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -205,6 +206,8 @@ input[aria-invalid="true"]{border-color:var(--danger)!important;outline-color:va
 .about .abhead{display:flex;align-items:center;gap:12px}.about .abhead .logo svg{width:44px;height:44px}.about .abhead .wm{font-size:19px}
 .about .abmeta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.about dt{color:var(--muted)}.about dd{margin:0;font-weight:600}
 .about .abresp{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;background:var(--accent-soft)}.about .abresp p{margin:4px 0 0}
+.about .abcopy{border-top:1px solid var(--line);padding-top:10px;font-size:.85em;color:var(--muted)}.about .abcopy b{color:var(--ink,inherit)}.about .abcopy p{margin:4px 0 0}
+#home .copy{margin:18px 0 4px;text-align:center;font-size:.78rem;color:var(--muted)}
 .about details.ab{border-top:1px solid var(--line);padding-top:10px}.about summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .about .abb{display:flex;flex-direction:column;gap:8px;margin-top:8px}.about ul,.about ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .about .refs li{overflow-wrap:anywhere}.about .refs .note{display:block;margin-top:2px}.about a{color:var(--accent)}
@@ -508,7 +511,8 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.8.0";
+const APP_VERSION="1.9.0";
+const COPYRIGHT="CystoReport — Copyright © 2026 Daniel Kanda Abe";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
 function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.frascos||[];r.rtuAuto=r.rtuAuto||{};r.d=r.d||{};
@@ -1131,7 +1135,8 @@ async function showHome(){await flush();document.body.classList.add("homeview");
  ...Object.entries(MODES).map(([k,m])=>el("button",{type:"button",class:"mcard",onclick:()=>startNew(k)},el("span",{class:"ic"},ico(m.icon)),el("span",{class:"tx"},el("b",{},T(m.name)),el("span",{},T(m.desc))),el("span",{class:"chev","aria-hidden":"true"},"›"))),
  el("h2",{},T("Laudos salvos")),
  el("button",{type:"button",class:"mcard",onclick:openList},el("span",{class:"ic"},ico('<path d="M4 6h16M4 12h16M4 18h10"/>')),el("span",{class:"tx"},el("b",{},T("Histórico de laudos")),el("span",{},T("Abrir, buscar, fazer backup ou restaurar."))),el("span",{class:"chev","aria-hidden":"true"},"›")),
- el("button",{type:"button",class:"mcard aboutcard",onclick:openAbout},el("span",{class:"ic"},ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')),el("span",{class:"tx"},el("b",{},T("Sobre o CystoReport")),el("span",{},T("Versão, referências, privacidade, termos e contato."))),el("span",{class:"chev","aria-hidden":"true"},"›")));
+ el("button",{type:"button",class:"mcard aboutcard",onclick:openAbout},el("span",{class:"ic"},ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')),el("span",{class:"tx"},el("b",{},T("Sobre o CystoReport")),el("span",{},T("Versão, referências, privacidade, termos e contato."))),el("span",{class:"chev","aria-hidden":"true"},"›")),
+ el("p",{class:"copy"},COPYRIGHT+". "+T("Todos os direitos reservados.")));
  const last=prefs.last();if(last){const r=(await store.all()).find(x=>x.id===last);if(r){normalize(r);h.insertBefore(el("button",{type:"button",class:"mcard",onclick:()=>load(r)},el("span",{class:"ic"},ico('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>')),el("span",{class:"tx"},el("b",{},T("Continuar: {n}",{n:r.d.nome||T("laudo sem nome")})),el("span",{},T(MODES[r.mode].name)+(r.d.data?" · "+fmtDate(r.d.data):"")+" · "+T(r.status==="finalizado"?"finalizado":"rascunho"))),el("span",{class:"chev","aria-hidden":"true"},"›")),h.children[4])}}
  hdr();window.scrollTo(0,0)}
 function openAbout(){const A=(window.CR_ABOUT||{})[LANG]||(window.CR_ABOUT||{}).pt;if(!A)return;
@@ -1146,7 +1151,8 @@ function openAbout(){const A=(window.CR_ABOUT||{})[LANG]||(window.CR_ABOUT||{}).
   sec(A.refs,[el("p",{class:"note"},A.refsIntro),refs]),
   sec(A.privacy,A.privacyP.map(para)),
   sec(A.terms,A.termsP.map(para)),
-  sec(A.contact,[el("p",{},A.contactTxt),el("p",{},ext(CONTACT_URL,A.contactLink+" ↗")),CONTACT_EMAIL?el("p",{},A.emailLbl+": ",el("a",{href:"mailto:"+CONTACT_EMAIL},CONTACT_EMAIL)):null],true));
+  sec(A.contact,[el("p",{},A.contactTxt),el("p",{},ext(CONTACT_URL,A.contactLink+" ↗")),CONTACT_EMAIL?el("p",{},A.emailLbl+": ",el("a",{href:"mailto:"+CONTACT_EMAIL},CONTACT_EMAIL)):null],true),
+  el("div",{class:"abcopy"},el("b",{},COPYRIGHT),el("p",{},A.rights),el("p",{},A.rightsTxt)));
  $("#dlg .modal").classList.add("wide");
  dlg({title:A.title,body,buttons:[{label:T("Fechar"),value:null,cls:"primary"}]}).then(()=>$("#dlg .modal").classList.remove("wide"))}
 $("#btnAbout").addEventListener("click",()=>{$("#drawer").hidden=true;openAbout()});

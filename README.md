@@ -72,3 +72,10 @@ Os textos ficam em `i18n.js` (`CR_ABOUT` e `CR_ABOUT_REFS`).
 - `jspdf.umd.min.js`: biblioteca jsPDF 2.5.1 (licença MIT) para gerar o PDF.
 - `sw.js` e `manifest.webmanifest`: funcionamento offline e instalação.
 - `tools/build-offline.py`: gera a versão offline em arquivo único.
+- `LICENSE`: aviso de direitos autorais.
+
+## Direitos autorais
+
+CystoReport — Copyright © 2026 Daniel Kanda Abe. Todos os direitos reservados.
+
+São proibidas a reprodução, a modificação, a redistribuição ou a exploração comercial não autorizadas deste software, exceto quando expressamente autorizadas pelo titular dos direitos autorais ou permitidas pela legislação aplicável. Ver `LICENSE`. A biblioteca jsPDF mantém a própria licença MIT.
