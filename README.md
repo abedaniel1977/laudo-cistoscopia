@@ -6,8 +6,8 @@ Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no comp
 
 - Tela inicial com três modalidades: **Cistoscopia diagnóstica**, **Vigilância oncológica** e **RTU de bexiga**. Cada uma mostra só os campos pertinentes; a modalidade pode ser trocada depois pelo botão no topo.
 - Ficha estruturada: identificação, indicação, antecedentes oncológicos (última RTU com tempo decorrido, BCG e outras terapias intravesicais), comparação com o exame anterior, procedimento, uretra, próstata e colo vesical, bexiga (cicatrizes de ressecção, suspeita de CIS e localização), lesões, meatos, conclusão e conduta.
-- **Mapa vesical** anatômico: toque no ponto da lesão para numerá-la; meatos (MD/ME), trígono e colo identificados; relação da lesão com o meato. O mapa sai no PDF ao lado da lista de lesões, e cada foto endoscópica pode ser ligada a uma lesão.
-- **Checklist de RTU** (MSKCC, Herr e Anderson) integrado às lesões: número, tamanho, morfologia, tipo e desenho são preenchidos a partir do mapa, sem sobrescrever o que foi marcado à mão. Inclui ressecção em bloco com alça ou laser, resultado do bimanual, estadiamento cTx (indeterminado) e muscular própria no anatomopatológico, separada da visualização intraoperatória do detrusor.
+- **Mapa vesical** anatômico: toque no ponto da lesão para numerá-la; meatos (MD/ME), trígono e colo identificados; relação da lesão com o meato. O mapa sai no PDF ao lado da lista de lesões, e cada foto endoscópica pode ser ligada a uma lesão. Ao remover lesões (uma a uma, por “Sem lesões vegetantes” ou por “Substituir tudo”), os vínculos das fotos são renumerados ou desfeitos; as fotos são mantidas.
+- **Checklist de RTU** (MSKCC, Herr e Anderson) integrado às lesões: número, tamanho, morfologia, tipo e desenho são preenchidos a partir do mapa, sem sobrescrever o que foi marcado à mão. Se o tamanho do maior tumor no checklist divergir do maior diâmetro registrado no mapa, o app alerta nas duas seções e oferece usar a medida do mapa; faixa de tamanho diferente impede a finalização, medida diferente na mesma faixa vira pendência. Inclui ressecção em bloco com alça ou laser, resultado do bimanual, estadiamento cTx (indeterminado) e muscular própria no anatomopatológico, separada da visualização intraoperatória do detrusor.
 - **Frascos para anatomopatológico** numerados, com sugestão a partir das lesões.
 
 ## Idiomas (International Edition)
@@ -42,7 +42,7 @@ Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no comp
 
 Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (IndexedDB). Nenhum dado de paciente é enviado a servidor algum, nem a este repositório.
 
-- **Backup com senha**: o backup pode ser criptografado (AES-256-GCM, chave PBKDF2-SHA256). Sem a senha não há como recuperar o conteúdo. Ao restaurar, laudos mais recentes já existentes no aparelho são mantidos.
+- **Backup sempre criptografado**: a exportação exige senha (AES-256-GCM, chave PBKDF2-SHA256); não há mais exportação sem senha. Sem a senha não há como recuperar o conteúdo. Backups antigos sem senha ainda podem ser restaurados. Ao restaurar, laudos mais recentes já existentes no aparelho são mantidos.
 - **Bloqueio por PIN e inatividade** (Configurações): impede o acesso casual ao app. Não criptografa os dados do navegador; use também o bloqueio de tela do aparelho.
 - **CSV anonimizado**: colunas e valores fixos em português, qualquer que seja o idioma da interface (com a coluna `idioma_laudo`). Exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
 - O navegador não deve ser o único repositório: o laudo finalizado deve ser incorporado ao prontuário institucional.
