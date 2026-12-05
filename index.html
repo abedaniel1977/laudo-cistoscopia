@@ -514,7 +514,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.11.0";
+const APP_VERSION="1.11.1";
 const COPYRIGHT="CystoReport — Copyright © 2026 Daniel Kanda Abe";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
@@ -599,6 +599,8 @@ function dateControl(f,touch){const id=f.id;
  const set=(iso,rer)=>{touch();R.d[id]=iso;
   if(id==="nasc"){const a=age(iso);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}
   if(id==="data")hdr();changed(rer)};
+ /* a full field (10 chars) blocks further typing: select it all on focus so the date can simply be retyped */
+ i.addEventListener("focus",()=>setTimeout(()=>{if(document.activeElement===i&&i.value)i.select()},0));
  i.addEventListener("input",e=>{const del=e.inputType&&/^delete/.test(e.inputType);if(!del){const m=maskDmy(i.value);if(m!==i.value)i.value=m}
   const iso=dmyToIso(i.value);if(iso!==(R.d[id]||""))set(iso,false)});
  i.addEventListener("change",()=>{const iso=dmyToIso(i.value);if(i.value.trim()&&!iso)return;/* keep the typed text and show the error */if(iso)i.value=isoToDmy(iso);changed(true)});
