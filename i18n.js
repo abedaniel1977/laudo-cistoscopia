@@ -1,8 +1,10 @@
-/* CystoReport · traduções da interface e do texto do laudo.
+/* CystoReport — Copyright © 2026 Daniel Kanda Abe. All rights reserved. See LICENSE.
+   CystoReport · traduções da interface e do texto do laudo.
    Chave: o texto em português usado no app (que também é o código interno gravado nos laudos).
    Valor: [inglês, espanhol]. Chaves no formato "campo|valor" valem só para aquele campo (concordância).
    Marcadores {n}, {x} etc. são substituídos pelo app. */
 window.CR_I18N = {
+ "Todos os direitos reservados.":["All rights reserved.","Todos los derechos reservados."],
 /* marca, cabeçalho, tela inicial */
 "Documentação Endoscópica Urológica":["Urological Endoscopic Documentation","Documentación Endoscópica Urológica"],
 "Idioma":["Language","Idioma"],
@@ -409,6 +411,21 @@ window.CR_I18N = {
 "Confirmação histológica, distinta da visualização intraoperatória do detrusor.":["Histological confirmation, distinct from intraoperative visualization of the detrusor.","Confirmación histológica, distinta de la visualización intraoperatoria del detrusor."],
 "Descrição cirúrgica / observações":["Operative description / comments","Descripción quirúrgica / observaciones"],
 "Itens marcados com “a partir das lesões” são preenchidos automaticamente com os dados do mapa vesical. Alterar o item manualmente desliga o preenchimento automático dele.":["Items marked “from the lesions” are filled in automatically from the bladder map. Changing an item by hand turns off its automatic filling.","Los ítems marcados “a partir de las lesiones” se completan automáticamente con los datos del mapa vesical. Modificar el ítem manualmente desactiva su llenado automático."],
+"RTU anterior a este exame.":["TURBT prior to this exam.","RTU anterior a este examen."],
+"Posterior à data do exame ({d}). Confira o dia e o ano.":["After the exam date ({d}). Check the day and year.","Posterior a la fecha del examen ({d}). Revise el día y el año."],
+"Preenchido automaticamente":["Filled in automatically","Completado automáticamente"],
+"Preenchido automaticamente a partir do mapa de lesões e dos antecedentes:":["Filled in automatically from the lesion map and the history:","Completado automáticamente a partir del mapa de lesiones y de los antecedentes:"],
+"Editar estes itens":["Edit these items","Editar estos ítems"],
+"Recolher itens automáticos":["Collapse automatic items","Contraer ítems automáticos"],
+"Opcional. Os dados da última RTU ficam em Antecedentes; registre aqui só se quiser comparar com o exame anterior.":["Optional. Last TURBT details go in History; record here only if you want to compare with the previous exam.","Opcional. Los datos de la última RTU van en Antecedentes; registre aquí solo si desea comparar con el examen anterior."],
+"+ Registrar comparação":["+ Record comparison","+ Registrar comparación"],
+"Frascos preenchidos automaticamente a partir das lesões. Edite se necessário; ao editar, eles deixam de se atualizar sozinhos.":["Specimen jars filled in automatically from the lesions. Edit if needed; once edited, they stop updating on their own.","Frascos completados automáticamente a partir de las lesiones. Edite si es necesario; al editarlos, dejan de actualizarse solos."],
+"Corrigir":["Fix","Corregir"],
+"Arquivo pronto":["File ready","Archivo listo"],
+"O arquivo {f} está pronto.":["The file {f} is ready.","El archivo {f} está listo."],
+"No celular, toque em Compartilhar para salvar em Arquivos ou enviar. Se nada acontecer, toque em Abrir e use o botão de compartilhar do navegador.":["On a phone, tap Share to save to Files or send it. If nothing happens, tap Open and use the browser's share button.","En el celular, toque Compartir para guardar en Archivos o enviarlo. Si no ocurre nada, toque Abrir y use el botón de compartir del navegador."],
+"Compartilhar / salvar":["Share / save","Compartir / guardar"],
+"Não foi possível compartilhar. Use Abrir.":["Could not share. Use Open.","No se pudo compartir. Use Abrir."],
 "Preenchido a partir das lesões":["Filled in from the lesions","Completado a partir de las lesiones"],
 "{n} de {t} itens":["{n} of {t} items","{n} de {t} ítems"],
 
@@ -604,7 +621,7 @@ window.CR_I18N = {
 "médico responsável":["attending physician","médico responsable"],
 "conclusão":["conclusion","conclusión"],
 "Pendência: ":["Pending: ","Pendiente: "],
-"Revisei as pendências. O exame está documentado como incompleto de forma justificada e quero emitir assim mesmo.":["I have reviewed the pending items. The exam is documented as justifiably incomplete and I want to issue it anyway.","Revisé los pendientes. El examen está documentado como incompleto de forma justificada y quiero emitirlo de todos modos."],
+"Revisei as pendências. O exame está documentado como incompleto de forma justificada e quero finalizar assim mesmo.":["I have reviewed the pending items. The exam is documented as incomplete for a justified reason and I want to finalize it anyway.","Revisé los pendientes. El examen está documentado como incompleto de forma justificada y quiero finalizarlo de todos modos."],
 "Nenhuma pendência encontrada. Finalizar bloqueia a edição; para alterar depois, é preciso reabrir o laudo.":["No pending items. Finalizing locks editing; to change it later, you must reopen the report.","No hay pendientes. Finalizar bloquea la edición; para modificarlo después, hay que reabrir el informe."],
 "Não é possível finalizar sem: {x}. Só é possível emitir como rascunho.":["Cannot finalize without: {x}. It can only be issued as a draft.","No es posible finalizar sin: {x}. Solo puede emitirse como borrador."],
 "Revisão do laudo · {n} pendência(s)":["Report review · {n} pending item(s)","Revisión del informe · {n} pendiente(s)"],
@@ -749,7 +766,7 @@ window.CR_ABOUT = {
 pt:{
  title:"Sobre o CystoReport",
  dev:"Desenvolvedor",devTxt:"Daniel K. Abe, MD, PhD",
- version:"Versão",edition:"International Edition",updated:"Atualizado em novembro de 2026",
+ version:"Versão",edition:"International Edition",updated:"Atualizado em dezembro de 2026",
  resp:"Responsabilidade médica",
  respTxt:"O CystoReport é uma ferramenta de apoio à documentação de exames endoscópicos. Ele não emite diagnóstico nem substitui o julgamento clínico. Todo laudo, inclusive a conclusão sugerida automaticamente, deve ser revisado pelo médico que realizou o exame, a quem cabem integralmente a responsabilidade pelo seu conteúdo, pela assinatura e pelas condutas dele decorrentes.",
  refs:"Referências científicas e diretrizes",
@@ -775,17 +792,19 @@ pt:{
    "O usuário é responsável por conferir todos os dados, revisar e assinar o laudo, manter cópias no prontuário e realizar backups. Dados guardados no navegador podem ser perdidos se o aparelho for trocado ou se os dados do site forem apagados.",
    "O app é fornecido \"no estado em que se encontra\", sem garantias de qualquer natureza. Na extensão permitida pela lei, o desenvolvedor não se responsabiliza por danos decorrentes do uso, da impossibilidade de uso ou de perda de dados.",
    "As referências científicas refletem as publicações indicadas na data desta versão e podem não incorporar atualizações posteriores das diretrizes.",
-   "O nome CystoReport e o logotipo pertencem ao desenvolvedor. A biblioteca jsPDF é distribuída sob licença MIT."]},
+   "CystoReport — Copyright © 2026 Daniel Kanda Abe. Todos os direitos reservados. O software, o nome CystoReport e o logotipo pertencem ao desenvolvedor. São proibidas a reprodução, a modificação, a redistribuição ou a exploração comercial não autorizadas, exceto quando expressamente autorizadas pelo titular dos direitos autorais ou permitidas pela legislação aplicável. A biblioteca jsPDF, incluída no app, é distribuída sob licença MIT."]},
   "Estes termos podem ser revistos em novas versões do app."],
  contact:"Contato, sugestões e relatos de erros",
  contactTxt:"Envie sugestões e relatos de erros por e-mail ou pela página de Issues do projeto no GitHub. Nunca inclua dados de pacientes, nomes ou imagens identificáveis na mensagem.",
  contactLink:"Abrir sugestão ou relatar erro",
- emailLbl:"E-mail"
+ emailLbl:"E-mail",
+ rights:"Todos os direitos reservados.",
+ rightsTxt:"São proibidas a reprodução, a modificação, a redistribuição ou a exploração comercial não autorizadas deste software, exceto quando expressamente autorizadas pelo titular dos direitos autorais ou permitidas pela legislação aplicável."
 },
 en:{
  title:"About CystoReport",
  dev:"Developer",devTxt:"Daniel K. Abe, MD, PhD",
- version:"Version",edition:"International Edition",updated:"Updated November 2026",
+ version:"Version",edition:"International Edition",updated:"Updated December 2026",
  resp:"Medical responsibility",
  respTxt:"CystoReport is a tool to support the documentation of endoscopic procedures. It does not make diagnoses and does not replace clinical judgment. Every report, including the automatically suggested conclusion, must be reviewed by the physician who performed the procedure, who bears full responsibility for its content, its signature and any resulting clinical decisions.",
  refs:"Scientific references and guidelines",
@@ -811,17 +830,19 @@ en:{
    "The user is responsible for checking all data, reviewing and signing the report, keeping copies in the medical record and making backups. Data kept in the browser may be lost if the device is replaced or the site data is cleared.",
    "The app is provided \"as is\", without warranties of any kind. To the extent permitted by law, the developer is not liable for damages arising from its use, inability to use it or loss of data.",
    "The scientific references reflect the listed publications as of this version and may not include later guideline updates.",
-   "The CystoReport name and logo belong to the developer. The jsPDF library is distributed under the MIT license."]},
+   "CystoReport — Copyright © 2026 Daniel Kanda Abe. All rights reserved. The software, the CystoReport name and the logo belong to the developer. Unauthorized reproduction, modification, redistribution or commercial exploitation of this software is prohibited, except as expressly authorized by the copyright holder or permitted by applicable law. The jsPDF library included in the app is distributed under the MIT license."]},
   "These terms may be revised in new versions of the app."],
  contact:"Contact, suggestions and bug reports",
  contactTxt:"Send suggestions and bug reports by email or through the project's Issues page on GitHub. Never include patient data, names or identifiable images in your message.",
  contactLink:"Send a suggestion or report a bug",
- emailLbl:"Email"
+ emailLbl:"Email",
+ rights:"All rights reserved.",
+ rightsTxt:"Unauthorized reproduction, modification, redistribution or commercial exploitation of this software is prohibited, except as expressly authorized by the copyright holder or permitted by applicable law."
 },
 es:{
  title:"Acerca de CystoReport",
  dev:"Desarrollador",devTxt:"Daniel K. Abe, MD, PhD",
- version:"Versión",edition:"International Edition",updated:"Actualizado en noviembre de 2026",
+ version:"Versión",edition:"International Edition",updated:"Actualizado en diciembre de 2026",
  resp:"Responsabilidad médica",
  respTxt:"CystoReport es una herramienta de apoyo a la documentación de exámenes endoscópicos. No emite diagnósticos ni sustituye el juicio clínico. Todo informe, incluida la conclusión sugerida automáticamente, debe ser revisado por el médico que realizó el examen, a quien corresponde íntegramente la responsabilidad por su contenido, por la firma y por las conductas que de él se deriven.",
  refs:"Referencias científicas y guías",
@@ -847,10 +868,12 @@ es:{
    "El usuario es responsable de verificar todos los datos, revisar y firmar el informe, conservar copias en la historia clínica y hacer copias de seguridad. Los datos guardados en el navegador pueden perderse si se cambia de dispositivo o se borran los datos del sitio.",
    "La app se ofrece \"tal cual\", sin garantías de ningún tipo. En la medida permitida por la ley, el desarrollador no se responsabiliza por daños derivados del uso, de la imposibilidad de uso o de la pérdida de datos.",
    "Las referencias científicas reflejan las publicaciones indicadas a la fecha de esta versión y pueden no incorporar actualizaciones posteriores de las guías.",
-   "El nombre CystoReport y el logotipo pertenecen al desarrollador. La biblioteca jsPDF se distribuye bajo licencia MIT."]},
+   "CystoReport — Copyright © 2026 Daniel Kanda Abe. Todos los derechos reservados. El software, el nombre CystoReport y el logotipo pertenecen al desarrollador. Se prohíben la reproducción, la modificación, la redistribución o la explotación comercial no autorizadas, salvo cuando estén expresamente autorizadas por el titular de los derechos de autor o permitidas por la legislación aplicable. La biblioteca jsPDF, incluida en la app, se distribuye bajo licencia MIT."]},
   "Estos términos pueden revisarse en nuevas versiones de la app."],
  contact:"Contacto, sugerencias y reporte de errores",
  contactTxt:"Envíe sugerencias y reportes de errores por correo electrónico o a través de la página de Issues del proyecto en GitHub. Nunca incluya datos de pacientes, nombres ni imágenes identificables en el mensaje.",
  contactLink:"Enviar sugerencia o reportar error",
- emailLbl:"Correo electrónico"
+ emailLbl:"Correo electrónico",
+ rights:"Todos los derechos reservados.",
+ rightsTxt:"Se prohíben la reproducción, la modificación, la redistribución o la explotación comercial no autorizadas de este software, salvo cuando estén expresamente autorizadas por el titular de los derechos de autor o permitidas por la legislación aplicable."
 }};
