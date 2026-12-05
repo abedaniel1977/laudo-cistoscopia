@@ -80,6 +80,7 @@ section.card{background:var(--surface);border:1px solid var(--line);border-radiu
 input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;min-height:40px}
 textarea{min-height:76px;resize:vertical}
 .suf{display:flex;align-items:center;gap:6px}
+.dwrap{position:relative}.dwrap .dcal{padding:6px 10px;min-height:0;flex:none}.dwrap .dpk{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
 .suf span{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 11px;font-size:13.5px;cursor:pointer;user-select:none}
@@ -513,7 +514,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.10.1";
+const APP_VERSION="1.11.0";
 const COPYRIGHT="CystoReport — Copyright © 2026 Daniel Kanda Abe";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
@@ -568,6 +569,7 @@ function fieldControl(f){
   return box}
  if(f.type==="select"){const s=el("select",{id:"f_"+f.id});s.append(el("option",{value:""},"—"));f.options.forEach(o=>s.append(el("option",{value:o},tv(o,f.id))));s.value=v||"";s.addEventListener("change",()=>{touch();R.d[f.id]=s.value;changed(true)});return s}
  if(f.type==="textarea"){const t=el("textarea",{id:"f_"+f.id,rows:f.id==="conclusao"?5:3});t.value=v||"";t.addEventListener("input",()=>{R.d[f.id]=t.value;if(f.id==="conclusao")R.concSig=findSig();changed()});return t}
+ if(f.type==="date")return dateControl(f,touch);
  const i=el("input",{id:"f_"+f.id,type:f.type==="number"?"number":f.type,inputmode:f.type==="number"?"decimal":null,step:f.type==="number"?"any":null});
  i.value=v||"";
  i.addEventListener("input",()=>{touch();R.d[f.id]=i.value;
@@ -575,12 +577,37 @@ function fieldControl(f){
   if(f.id==="nome"||f.id==="data")hdr();
   if(f.id==="t_tam_cm"){const n=num(i.value);if(!numErr(i.value,NUM_RULES.t_tam_cm)&&n>0){R.d.t_tam=tamRange(n);delete R.rtuAuto.t_tam;document.querySelectorAll("#f_t_tam .chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===tv(R.d.t_tam,"t_tam")?"true":"false"));updRtuCount()}}
   changed()});
- if(f.type==="date")i.addEventListener("change",()=>changed(true));
- const er=f.type==="number"?numInput(i,f.id,()=>i.value):f.type==="date"&&f.id!=="data"?dateErr(i):null;
+ const er=f.type==="number"?numInput(i,f.id,()=>i.value):null;
  const base=f.suf?el("div",{class:"suf"},i,el("span",{},T(f.suf))):i;
  return er?el("div",{style:"display:flex;flex-direction:column;gap:4px"},base,er):base}
 /* a past date (birth, last TURBT, last instillation, previous cystoscopy) cannot be after the exam date */
-function dateErr(i){const e=el("span",{class:"err",role:"alert"});const upd=()=>{const bad=i.value&&R.d.data&&i.value>R.d.data;e.textContent=bad?T("Posterior à data do exame ({d}). Confira o dia e o ano.",{d:fmtDate(R.d.data)}):"";if(bad)i.setAttribute("aria-invalid","true");else i.removeAttribute("aria-invalid")};upd();i.addEventListener("input",upd);return e}
+function dateErr(i,get){const e=el("span",{class:"err",role:"alert"});const upd=()=>{const v=get(),txt=i.value.trim();
+  const bad=v&&R.d.data&&i.id!=="f_data"&&v>R.d.data;const inc=txt&&!v&&document.activeElement!==i;
+  e.textContent=inc?T("Data incompleta ou inválida. Use dd/mm/aaaa."):bad?T("Posterior à data do exame ({d}). Confira o dia e o ano.",{d:fmtDate(R.d.data)}):"";
+  if(bad||inc)i.setAttribute("aria-invalid","true");else i.removeAttribute("aria-invalid")};upd();i.addEventListener("input",upd);i.addEventListener("blur",upd);return e}
+/* dates: typed as dd/mm/aaaa with an automatic mask (faster than the phone date wheel); the calendar stays available. Stored as YYYY-MM-DD. */
+const isoToDmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""};
+function dmyToIso(t){const g=String(t||"").replace(/\D/g,"");if(g.length!==8&&g.length!==6)return"";const d=+g.slice(0,2),mo=+g.slice(2,4);let y=+g.slice(4);
+ if(g.length===6){const cy=new Date().getFullYear()%100;y+=y<=cy?2000:1900}
+ const dt=new Date(y,mo-1,d);if(y<1900||y>2100||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return"";
+ return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+const maskDmy=t=>{const g=String(t).replace(/\D/g,"").slice(0,8);return g.length>4?g.slice(0,2)+"/"+g.slice(2,4)+"/"+g.slice(4):g.length>2?g.slice(0,2)+"/"+g.slice(2):g};
+const calIcon=()=>{const x=el("span",{"aria-hidden":"true",style:"display:flex"});x.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';return x};
+function dateControl(f,touch){const id=f.id;
+ const i=el("input",{id:"f_"+id,type:"text",inputmode:"numeric",autocomplete:"off",placeholder:T("dd/mm/aaaa"),maxlength:"10"});i.value=isoToDmy(R.d[id]);
+ const pk=el("input",{type:"date",tabindex:"-1","aria-hidden":"true",class:"dpk"});pk.value=R.d[id]||"";
+ const set=(iso,rer)=>{touch();R.d[id]=iso;
+  if(id==="nasc"){const a=age(iso);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}
+  if(id==="data")hdr();changed(rer)};
+ i.addEventListener("input",e=>{const del=e.inputType&&/^delete/.test(e.inputType);if(!del){const m=maskDmy(i.value);if(m!==i.value)i.value=m}
+  const iso=dmyToIso(i.value);if(iso!==(R.d[id]||""))set(iso,false)});
+ i.addEventListener("change",()=>{const iso=dmyToIso(i.value);if(i.value.trim()&&!iso)return;/* keep the typed text and show the error */if(iso)i.value=isoToDmy(iso);changed(true)});
+ pk.addEventListener("change",()=>{i.value=isoToDmy(pk.value);set(pk.value,true)});
+ const cal=el("button",{type:"button",class:"btn ghost dcal","aria-label":T("Abrir calendário"),title:T("Abrir calendário"),onclick:()=>{pk.value=R.d[id]||"";try{if(pk.showPicker){pk.showPicker();return}}catch(e){}pk.focus();pk.click()}},
+  calIcon());
+ const today_=id==="data"?el("button",{type:"button",class:"btn ghost dcal",onclick:()=>{i.value=isoToDmy(today());set(today(),true)}},T("Hoje")):null;
+ const base=el("div",{class:"suf dwrap"},i,cal,today_,pk);
+ return el("div",{style:"display:flex;flex-direction:column;gap:4px"},base,dateErr(i,()=>R.d[id]))}
 const OPEN=new Set();/* optional / auto-filled blocks the user chose to expand (per session) */
 const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(n)?NaN:n};
 const tamRange=n=>n<1?"< 1 cm":n<=3?"1-3 cm":"> 3 cm";
