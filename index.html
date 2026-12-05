@@ -322,6 +322,7 @@ fieldset[disabled] .map svg{cursor:default}
 const $=s=>document.querySelector(s);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==="class")e.className=v;else if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else if(v!==undefined&&v!==null&&v!==false)e.setAttribute(n,v===true?"":v)}for(const c of k.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e};
 const IN_ARTIFACT=!!(window.claude&&typeof window.claude.use==="function");
+const MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 
 /* ---------- i18n ----------
@@ -1128,7 +1129,16 @@ function fileBase(){const n=(R.d.nome||({pt:"paciente",en:"patient",es:"paciente
 async function offerFile(filename,data){
  if(IN_ARTIFACT){const dl=await window.claude.use("downloads").catch(()=>null);if(!dl){toast(T("Este visualizador não permite baixar arquivos. Use \"Copiar texto\"."));return false}
   try{await dl.save({filename,data});toast(T("Arquivo salvo"));return true}catch(e){if(e&&e.code!=="declined")toast(T("Não foi possível salvar o arquivo ({c}).",{c:(e&&e.code)||T("erro")}));return false}}
- const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=el("a",{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
+ const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);
+ /* phones (and in-app file viewers) often ignore <a download> on a blob, and share() needs a fresh tap after the async PDF build: offer buttons instead */
+ if(MOBILE){const file=new File([blob],filename,{type:blob.type||(/\.pdf$/.test(filename)?"application/pdf":"application/octet-stream")});
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  const share=()=>navigator.share({files:[file],title:filename}).catch(e=>{if(!e||e.name!=="AbortError")toast(T("Não foi possível compartilhar. Use Abrir."))});
+  const body=el("div",{style:"display:flex;flex-direction:column;gap:10px"},el("p",{style:"margin:0"},T("O arquivo {f} está pronto.",{f:filename})),
+   el("p",{class:"note",style:"margin:0"},T("No celular, toque em Compartilhar para salvar em Arquivos ou enviar. Se nada acontecer, toque em Abrir e use o botão de compartilhar do navegador.")),
+   el("div",{class:"quick"},canShare?el("button",{type:"button",class:"btn primary",onclick:share},T("Compartilhar / salvar")):null,el("a",{class:"btn",href:u,target:"_blank",rel:"noopener"},T("Abrir"))));
+  await dlg({title:T("Arquivo pronto"),body,buttons:[{label:T("Fechar"),value:null}]});setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
+ const a=el("a",{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
 $("#btnPdf").addEventListener("click",()=>emit("pdf"));
 function printNow(){const pa=$("#printArea");pa.replaceChildren(el("h1",{},docTitle()));
  if(!locked())pa.append(el("p",{style:"color:#a6461f;font-weight:600"},T("RASCUNHO – laudo não finalizado")));

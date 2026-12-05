@@ -421,6 +421,11 @@ window.CR_I18N = {
 "+ Registrar comparação":["+ Record comparison","+ Registrar comparación"],
 "Frascos preenchidos automaticamente a partir das lesões. Edite se necessário; ao editar, eles deixam de se atualizar sozinhos.":["Specimen jars filled in automatically from the lesions. Edit if needed; once edited, they stop updating on their own.","Frascos completados automáticamente a partir de las lesiones. Edite si es necesario; al editarlos, dejan de actualizarse solos."],
 "Corrigir":["Fix","Corregir"],
+"Arquivo pronto":["File ready","Archivo listo"],
+"O arquivo {f} está pronto.":["The file {f} is ready.","El archivo {f} está listo."],
+"No celular, toque em Compartilhar para salvar em Arquivos ou enviar. Se nada acontecer, toque em Abrir e use o botão de compartilhar do navegador.":["On a phone, tap Share to save to Files or send it. If nothing happens, tap Open and use the browser's share button.","En el celular, toque Compartir para guardar en Archivos o enviarlo. Si no ocurre nada, toque Abrir y use el botón de compartir del navegador."],
+"Compartilhar / salvar":["Share / save","Compartir / guardar"],
+"Não foi possível compartilhar. Use Abrir.":["Could not share. Use Open.","No se pudo compartir. Use Abrir."],
 "Preenchido a partir das lesões":["Filled in from the lesions","Completado a partir de las lesiones"],
 "{n} de {t} itens":["{n} of {t} items","{n} de {t} ítems"],
 
