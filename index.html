@@ -513,7 +513,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.10.0";
+const APP_VERSION="1.10.1";
 const COPYRIGHT="CystoReport — Copyright © 2026 Daniel Kanda Abe";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
@@ -529,6 +529,7 @@ function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.
   .replace(/^Base \/ leito da lesão (\d+) \(biópsia profunda com detrusor\)$/,"Lesão $1 – biópsia profunda do leito tumoral")
   .replace(/^Base \/ bed of lesion (\d+) \(deep biopsy including detrusor\)$/,"Lesion $1 – deep biopsy of the tumor bed")
   .replace(/^Base \/ lecho de la lesión (\d+) \(biopsia profunda con detrusor\)$/,"Lesión $1 – biopsia profunda del lecho tumoral")});
+ if(!FRASCOS_ON&&r.status!=="finalizado"&&r.frascosAuto){r.frascos=[];r.frascosAuto=false}
  pruneLinks(r);
  return r}
 /* photos linked to a lesion number that no longer exists lose the link (the photo itself is kept) */
@@ -541,7 +542,9 @@ const male=()=>R.d.sexo!=="Feminino";
 /* visibility, shared by form, report, conclusion and validation */
 function vis(f){const d=R.d;if(f.male&&!male())return false;if(f.rtu&&R.mode!=="rtu")return false;if(f.show&&!f.show(d))return false;return true}
 const hasBiopsy=()=>R.lesions.some(L=>L.proc&&L.proc!=="Nenhum"&&L.proc!=="Fulguração");
-function secVis(sec){if(sec.modes&&!sec.modes.includes(R.mode))return false;if(sec.id==="frascos")return R.mode==="rtu"||hasBiopsy()||R.frascos.length>0;return true}
+/* specimen jars: switched off for now (slows hospital use; may return for office use). Reports that already list jars still show and print them. */
+const FRASCOS_ON=false;
+function secVis(sec){if(sec.modes&&!sec.modes.includes(R.mode))return false;if(sec.id==="frascos")return FRASCOS_ON?(R.mode==="rtu"||hasBiopsy()||R.frascos.length>0):R.frascos.some(F=>F.desc);return true}
 const secTitle=sec=>T(sec.id==="prostata"&&!male()?"Colo vesical":sec.title);
 
 /* ---------- render form ---------- */
@@ -830,7 +833,7 @@ $("#lightbox").addEventListener("click",()=>$("#lightbox").hidden=true);
 
 /* ---------- save (debounced, flushed before switching report or leaving) ---------- */
 let tmr=null,saving=null;
-function changed(rerender){R.updated=Date.now();if(R.mode==="rtu")R.d.rtu="Sim";pruneLinks(R);if(!locked()){syncRtu();syncFrascos()}$("#saveState").textContent=T("salvando…");if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}else{updConcWarn();updRtuCount();updRtuDiv()}clearTimeout(tmr);tmr=setTimeout(()=>{tmr=null;save()},500)}
+function changed(rerender){R.updated=Date.now();if(R.mode==="rtu")R.d.rtu="Sim";pruneLinks(R);if(!locked()){syncRtu();if(FRASCOS_ON)syncFrascos()}$("#saveState").textContent=T("salvando…");if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}else{updConcWarn();updRtuCount();updRtuDiv()}clearTimeout(tmr);tmr=setTimeout(()=>{tmr=null;save()},500)}
 function save(){R.appVersion=APP_VERSION;R.lang=LANG;const snap=JSON.parse(JSON.stringify(R));const p=prefs.get();PREF_GLOBAL.forEach(k=>{if(snap.d[k])p[k]=snap.d[k]});PREF_MODE.forEach(k=>{if(snap.d[k])p[snap.mode+":"+k]=snap.d[k]});prefs.set(p);
  saving=store.put(snap).then(ok=>{prefs.setLast(snap.id);$("#saveState").textContent=T(ok?"salvo neste aparelho":"não salvo (armazenamento bloqueado)");return ok});return saving}
 async function flush(){if(tmr){clearTimeout(tmr);tmr=null;await save()}else if(saving)await saving}
@@ -986,7 +989,7 @@ function reviewItems(){const d=R.d,o=[];const ok=(t)=>o.push([true,t]),bad=(t)=>
  if(!filled(d.conclusao))bad(T("Conclusão não preenchida"));else{const iss=concIssues();const soft=iss.filter(x=>x[2]!=="contra");soft.forEach(([,sh])=>bad(sh));if(!iss.length)ok(T("Conclusão compatível com os achados"))}
  if(!filled(d.conduta)&&!filled(d.conduta_obs))bad(T("Conduta não registrada"));
  if(R.mode==="rtu"){const it=rtuItems(),k=it.filter(f=>filled(d[f.id])).length;k===it.length?ok(T("Checklist de RTU completo (13 itens)")):bad(T("Checklist de RTU: {n} de {t} itens sem resposta",{n:it.length-k,t:it.length}));
-  if(hasBiopsy()||d.t_biop==="Sim"){R.frascos.some(F=>F.desc)?ok(T("Frascos para anatomopatológico identificados")):bad(T("Nenhum frasco para anatomopatológico identificado"))}}
+  if(FRASCOS_ON&&(hasBiopsy()||d.t_biop==="Sim")){R.frascos.some(F=>F.desc)?ok(T("Frascos para anatomopatológico identificados")):bad(T("Nenhum frasco para anatomopatológico identificado"))}}
  rtuSizeDiv().filter(x=>!x.hard).forEach(x=>bad(x.t));
  if(R.mode==="rtu"&&/^Perfuração/.test(d.t_intra||"")&&d.t_inst==="Realizada")bad(T("Instilação imediata registrada como realizada apesar de perfuração: confirme"));
  return o}
