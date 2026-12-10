@@ -8,7 +8,7 @@ Aplicativo web para documentar cistoscopia e RTU de bexiga no celular ou no comp
 - Ficha estruturada: identificação, indicação, antecedentes oncológicos (última RTU com tempo decorrido, BCG e outras terapias intravesicais), comparação com o exame anterior, procedimento, uretra, próstata e colo vesical, bexiga (cicatrizes de ressecção, suspeita de CIS e localização), lesões, meatos, conclusão e conduta.
 - **Mapa vesical** anatômico: toque no ponto da lesão para numerá-la; meatos (MD/ME), trígono e colo identificados; relação da lesão com o meato. O mapa sai no PDF ao lado da lista de lesões, e cada foto endoscópica pode ser ligada a uma lesão. Ao remover lesões (uma a uma, por “Sem lesões vegetantes” ou por “Substituir tudo”), os vínculos das fotos são renumerados ou desfeitos; as fotos são mantidas.
 - **Checklist de RTU** (MSKCC, Herr e Anderson) integrado às lesões: número, tamanho, morfologia, tipo e desenho são preenchidos a partir do mapa, sem sobrescrever o que foi marcado à mão. Se o tamanho do maior tumor no checklist divergir do maior diâmetro registrado no mapa, o app alerta nas duas seções e oferece usar a medida do mapa; faixa de tamanho diferente impede a finalização, medida diferente na mesma faixa vira pendência. Inclui ressecção em bloco com alça ou laser, resultado do bimanual, estadiamento cTx (indeterminado) e muscular própria no anatomopatológico, separada da visualização intraoperatória do detrusor.
-- **Frascos para anatomopatológico** numerados, com sugestão a partir das lesões.
+- **Frascos para anatomopatológico** ficam disponíveis para consulta em laudos que já têm frascos registrados. A criação de novos frascos está desativada.
 
 ## Idiomas (International Edition)
 
@@ -69,7 +69,7 @@ Os textos ficam em `i18n.js` (`CR_ABOUT` e `CR_ABOUT_REFS`).
 
 - `index.html`: o app inteiro (HTML, CSS e JavaScript).
 - `i18n.js`: traduções (chave em português, valores em inglês e espanhol).
-- `jspdf.umd.min.js`: biblioteca jsPDF 2.5.1 (licença MIT) para gerar o PDF.
+- `jspdf.umd.min.js`: jsPDF 4.2.1 (MIT), arquivo `dist/jspdf.umd.min.js` da [distribuição oficial](https://registry.npmjs.org/jspdf/-/jspdf-4.2.1.tgz). SHA-256 do arquivo vendorizado: `e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54`.
 - `sw.js` e `manifest.webmanifest`: funcionamento offline e instalação.
 - `tools/build-offline.py`: gera a versão offline em arquivo único.
 - `LICENSE`: aviso de direitos autorais.

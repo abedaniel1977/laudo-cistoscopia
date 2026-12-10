@@ -1,13 +1,27 @@
 // Cache do app para funcionar sem internet. Aumente a versão a cada atualização.
-const CACHE = "laudo-cistoscopia-v22";
+const PREFIX = "laudo-cistoscopia-v";
+const CACHE = PREFIX + "23";
 const FILES = ["./", "index.html", "i18n.js", "jspdf.umd.min.js", "manifest.webmanifest", "icons/icon.svg", "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  // Rede primeiro (pega atualizações), cache se estiver offline.
-  // cache: "no-cache" revalida com o servidor, para não ficar com a versão antiga do cache HTTP do navegador.
-  const same = new URL(e.request.url).origin === location.origin;
-  const req = !same ? e.request : e.request.mode === "navigate" ? new Request(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(e.request, { cache: "no-cache" });
-  e.respondWith(fetch(req).then(r => { const c = r.clone(); if (r.ok && new URL(e.request.url).origin === location.origin) caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+const ASSETS = new Set(FILES.map(file => new URL(file, self.registration.scope).href));
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll([...ASSETS].map(url => new Request(url, { cache: "reload" })))
+  ));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(PREFIX) && key !== CACHE)
+    .map(key => caches.delete(key)))));
+});
+
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  url.search = "";
+  if (!ASSETS.has(url.href)) return;
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(url.href))
+    .catch(() => undefined)
+    .then(response => response || fetch(event.request)));
 });

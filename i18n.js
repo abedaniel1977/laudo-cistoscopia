@@ -4,6 +4,16 @@
    Valor: [inglês, espanhol]. Chaves no formato "campo|valor" valem só para aquele campo (concordância).
    Marcadores {n}, {x} etc. são substituídos pelo app. */
 window.CR_I18N = {
+"As fotos não foram anexadas porque o laudo foi trocado ou finalizado.":["Photos were not attached because the report was changed or finalized.", "No se adjuntaron las fotos porque se cambió o finalizó el informe."],
+"{n} foto(s) não puderam ser lidas.":["{n} photo(s) could not be read.", "No se pudieron leer {n} foto(s)."],
+"O laudo foi alterado em outra aba. Esta edição não foi salva.":["The report was changed in another tab. This edit was not saved.", "El informe se modificó en otra pestaña. Esta edición no se guardó."],
+"O laudo mudou. Revise antes de emitir.":["The report changed. Review it before exporting.", "El informe cambió. Revíselo antes de emitirlo."],
+"Não foi possível salvar a finalização. O laudo permanece como rascunho.":["Finalization could not be saved. The report remains a draft.", "No se pudo guardar la finalización. El informe permanece como borrador."],
+"Não foi possível emitir o laudo.":["The report could not be exported.", "No se pudo emitir el informe."],
+"Não foi possível excluir o laudo.":["The report could not be deleted.", "No se pudo eliminar el informe."],
+"Não foi possível restaurar o backup.":["The backup could not be restored.", "No se pudo restaurar la copia de seguridad."],
+"Não foi possível exportar o backup.":["The backup could not be exported.", "No se pudo exportar la copia de seguridad."],
+"Não foi possível concluir a ação.":["The action could not be completed.", "No se pudo completar la acción."],
  "Todos os direitos reservados.":["All rights reserved.","Todos los derechos reservados."],
 /* marca, cabeçalho, tela inicial */
 "Documentação Endoscópica Urológica":["Urological Endoscopic Documentation","Documentación Endoscópica Urológica"],
