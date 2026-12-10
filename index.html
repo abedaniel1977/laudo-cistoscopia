@@ -245,7 +245,7 @@ fieldset[disabled] .map svg{cursor:default}
   #printArea .pmap svg{width:55mm;height:auto;flex:none}
   #printArea .pmap img{page-break-before:auto}
   #printFoot{display:block;position:fixed;bottom:0;left:6mm;right:6mm;font-size:8pt;color:#555;border-top:1px solid #bbb;padding-top:2pt}
-  #home,#lock,.modal-scrim{display:none!important}
+  #home,#lock,.modal-scrim,body.pin-locked #printArea,body.pin-locked #printFoot{display:none!important}
 }
 @media (max-width:640px){
   .grid{grid-template-columns:minmax(0,1fr)}
@@ -481,7 +481,6 @@ const SECTIONS=[
 ];
 const ALLF=SECTIONS.flatMap(s=>s.fields||[]);
 const FMAP=Object.fromEntries(ALLF.map(f=>[f.id,f]));
-const SEC_OF=Object.fromEntries(SECTIONS.flatMap(s=>(s.fields||[]).map(f=>[f.id,s])));
 const LES_LOCAL=["Trígono","Colo vesical","Parede lateral direita","Parede lateral esquerda","Parede posterior","Cúpula","Parede anterior","Junto ao meato direito","Junto ao meato esquerdo","Dentro de divertículo","Uretra prostática"];
 const LES_ASP=["Papilífera","Séssil / sólida","Plana, eritematosa (suspeita de CIS)","Ulcerada","Cicatriz de RTU prévia"];
 const LES_BASE=["Pediculada","Base larga","Não avaliada"];
@@ -492,13 +491,83 @@ const PREF_MODE=["aparelho","calibre","otica","anestesia","imagem"];
 const MODE_DEFAULTS={diag:{aparelho:"Flexível",anestesia:"Local (gel de lidocaína 2%)",imagem:"Luz branca"},vig:{aparelho:"Flexível",anestesia:"Local (gel de lidocaína 2%)",imagem:"Luz branca"},rtu:{aparelho:"Rígido",anestesia:"Raquianestesia",imagem:"Luz branca"}};
 
 /* ---------- storage (IndexedDB, fallback memory) ---------- */
-let idb=null; const mem=new Map();
+let idb=null; const mem=new Map(),memoryRevision=new WeakMap();
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open("laudo-cistoscopia",1);r.onupgradeneeded=()=>r.result.createObjectStore("laudos",{keyPath:"id"});r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()}catch(e){res()}})}
-function tx(mode){return idb.transaction("laudos",mode).objectStore("laudos")}
+function writeReports(run){
+ if(!idb)return Promise.resolve(null);
+ return new Promise(resolve=>{
+  try{
+   const tr=idb.transaction("laudos","readwrite");
+   let result=null;
+   tr.oncomplete=()=>resolve(result);
+   tr.onabort=()=>resolve(null);
+   run(tr.objectStore("laudos"),value=>{result=value});
+  }catch(e){resolve(null)}
+ })
+}
 const store={
- all(){if(!idb)return Promise.resolve([...mem.values()]);return new Promise(res=>{const r=tx("readonly").getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([...mem.values()])})},
- put(o){mem.set(o.id,o);if(!idb)return Promise.resolve(false);return new Promise(res=>{try{const r=tx("readwrite").put(o);r.onsuccess=()=>res(true);r.onerror=()=>res(false)}catch(e){res(false)}})},
- del(id){mem.delete(id);if(!idb)return Promise.resolve();return new Promise(res=>{try{const r=tx("readwrite").delete(id);r.onsuccess=r.onerror=()=>res()}catch(e){res()}})}
+ get(id){
+  if(mem.has(id)||!idb)return Promise.resolve(mem.get(id));
+  return new Promise(resolve=>{
+   try{
+    const request=idb.transaction("laudos","readonly").objectStore("laudos").get(id);
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>resolve(undefined)
+   }catch(e){resolve(undefined)}
+  })
+ },
+ all(){
+  if(!idb)return Promise.resolve([...mem.values()]);
+  return new Promise(resolve=>{
+   const fallback=()=>resolve([...mem.values()]);
+   try{
+    const request=idb.transaction("laudos","readonly").objectStore("laudos").getAll();
+    request.onsuccess=()=>{
+     const reports=new Map(request.result.map(r=>[r.id,r]));
+     for(const [id,r] of mem)reports.set(id,r);
+     resolve([...reports.values()])
+    };
+    request.onerror=fallback;
+   }catch(e){fallback()}
+  })
+ },
+ async put(report,expected,keepInMemory=true){
+  const result=await writeReports((os,done)=>{
+   const request=os.get(report.id);
+   request.onsuccess=()=>{
+    const current=request.result;
+    if((current?current.updated??0:null)!==expected){done("conflict");return}
+    os.put(report);
+    done("saved")
+   }
+  });
+  if(result==="saved")mem.delete(report.id);
+  else if(keepInMemory&&result!=="conflict"){mem.set(report.id,report);memoryRevision.set(report,expected)}
+  return result
+ },
+ async del(id){
+  if(!idb)return mem.delete(id);
+  const deleted=await writeReports((os,done)=>{os.delete(id);done(true)});
+  if(deleted)mem.delete(id);
+  return deleted
+ },
+ async restore(reports){
+  const result=await writeReports((os,done)=>{
+   const result={restored:0,kept:0,ids:new Set()};
+   for(const report of reports){
+    const request=os.get(report.id);
+    request.onsuccess=()=>{
+     if(request.result&&(request.result.updated||0)>(report.updated||0)){result.kept++;return}
+     os.put(report);
+     result.restored++;
+     result.ids.add(report.id)
+    }
+   }
+   done(result)
+  });
+  if(result)for(const id of result.ids)mem.delete(id);
+  return result
+ }
 };
 const LS={get(k,def){try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v)}catch(e){return def}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const prefs={get(){return LS.get("lc-prefs",{})},set(p){LS.set("lc-prefs",p)},
@@ -532,6 +601,7 @@ function normalize(r){r.lesions=r.lesions||[];r.photos=r.photos||[];r.frascos=r.
   .replace(/^Base \/ lecho de la lesión (\d+) \(biopsia profunda con detrusor\)$/,"Lesión $1 – biopsia profunda del lecho tumoral")});
  if(!FRASCOS_ON&&r.status!=="finalizado"&&r.frascosAuto){r.frascos=[];r.frascosAuto=false}
  pruneLinks(r);
+ if(r.concSig&&r.concObsSig===undefined)r.concObsSig=lesionObsSignature(r);
  return r}
 /* photos linked to a lesion number that no longer exists lose the link (the photo itself is kept) */
 function pruneLinks(r){let k=0;(r.photos||[]).forEach(p=>{if(p.lesao==null||p.lesao==="")return;const n=parseInt(p.lesao,10);if(!(n>=1&&n<=r.lesions.length)||String(n)!==String(p.lesao).trim()){delete p.lesao;k++}});return k}
@@ -568,13 +638,13 @@ function fieldControl(f){
      changed(true)}},tv(o,f.id)))});
   return box}
  if(f.type==="select"){const s=el("select",{id:"f_"+f.id});s.append(el("option",{value:""},"—"));f.options.forEach(o=>s.append(el("option",{value:o},tv(o,f.id))));s.value=v||"";s.addEventListener("change",()=>{touch();R.d[f.id]=s.value;changed(true)});return s}
- if(f.type==="textarea"){const t=el("textarea",{id:"f_"+f.id,rows:f.id==="conclusao"?5:3});t.value=v||"";t.addEventListener("input",()=>{R.d[f.id]=t.value;if(f.id==="conclusao")R.concSig=findSig();changed()});return t}
+ if(f.type==="textarea"){const t=el("textarea",{id:"f_"+f.id,rows:f.id==="conclusao"?5:3});t.value=v||"";t.addEventListener("input",()=>{R.d[f.id]=t.value;if(f.id==="conclusao")recordConclusionSignature();changed()});return t}
  if(f.type==="date")return dateControl(f,touch);
  const i=el("input",{id:"f_"+f.id,type:f.type==="number"?"number":f.type,inputmode:f.type==="number"?"decimal":null,step:f.type==="number"?"any":null});
  i.value=v||"";
  i.addEventListener("input",()=>{touch();R.d[f.id]=i.value;
-  if(f.id==="nasc"){const a=age(i.value);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}
-  if(f.id==="nome"||f.id==="data")hdr();
+  if(f.id==="idade")R.idadeAuto=false;
+   if(f.id==="nome")hdr();
   if(f.id==="t_tam_cm"){const n=num(i.value);if(!numErr(i.value,NUM_RULES.t_tam_cm)&&n>0){R.d.t_tam=tamRange(n);delete R.rtuAuto.t_tam;document.querySelectorAll("#f_t_tam .chip").forEach(b=>b.setAttribute("aria-pressed",b.textContent===tv(R.d.t_tam,"t_tam")?"true":"false"));updRtuCount()}}
   changed()});
  const er=f.type==="number"?numInput(i,f.id,()=>i.value):null;
@@ -597,7 +667,12 @@ function dateControl(f,touch){const id=f.id;
  const i=el("input",{id:"f_"+id,type:"text",inputmode:"numeric",autocomplete:"off",placeholder:T("dd/mm/aaaa"),maxlength:"10"});i.value=isoToDmy(R.d[id]);
  const pk=el("input",{type:"date",tabindex:"-1","aria-hidden":"true",class:"dpk"});pk.value=R.d[id]||"";
  const set=(iso,rer)=>{touch();R.d[id]=iso;
-  if(id==="nasc"){const a=age(iso);if(a!=null){R.d.idade=String(a);const ie=$("#f_idade");if(ie)ie.value=a}}
+   if(id==="nasc"&&(iso||R.idadeAuto))R.idadeAuto=true;
+   if((id==="nasc"||id==="data")&&R.idadeAuto){
+    const a=R.d.data?age(R.d.nasc,R.d.data):null;
+    R.d.idade=a==null?"":String(a);
+    const field=$("#f_idade");if(field)field.value=R.d.idade
+   }
   if(id==="data")hdr();changed(rer)};
  /* a full field (10 chars) blocks further typing: select it all on focus so the date can simply be retyped */
  i.addEventListener("focus",()=>setTimeout(()=>{if(document.activeElement===i&&i.value)i.select()},0));
@@ -611,18 +686,21 @@ function dateControl(f,touch){const id=f.id;
  const base=el("div",{class:"suf dwrap"},i,cal,today_,pk);
  return el("div",{style:"display:flex;flex-direction:column;gap:4px"},base,dateErr(i,()=>R.d[id]))}
 const OPEN=new Set();/* optional / auto-filled blocks the user chose to expand (per session) */
-const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isNaN(n)?NaN:n};
+const num=v=>{
+ const text=String(v??"").trim().replace(",",".");
+ return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)?Number(text):NaN
+};
 const tamRange=n=>n<1?"< 1 cm":n<=3?"1-3 cm":"> 3 cm";
 /* ---------- numeric validation: rules per field (les.* = lesion fields) ---------- */
 const NUM_RULES={idade:{int:1,min:0,max:120},calibre:{gt:0,max:40},est_ext:{gt:0,max:30},comp_prost:{gt:0,max:15},capacidade:{gt:0,max:2000},t_tam_cm:{gt:0,max:20},bcg_n:{int:1,min:0,max:60},dor:{int:1,min:0,max:10},"les.numero":{int:1,min:1,max:100},"les.tamanho":{gt:0,max:20}};
 function numErr(v,rule){if(!rule||v==null||String(v).trim()==="")return null;const n=num(v);
- if(isNaN(n))return T("Valor numérico inválido");
+ if(!Number.isFinite(n))return T("Valor numérico inválido");
  if(rule.int&&!Number.isInteger(n))return T(rule.min>=1?"Use um número inteiro positivo":"Use um número inteiro");
  if(rule.gt!=null&&n<=rule.gt)return T("O valor deve ser maior que zero");
  if(rule.min!=null&&n<rule.min)return T(rule.min>=1?"Use um número inteiro positivo":"O valor não pode ser negativo");
  if(rule.max!=null&&n>rule.max)return T("Valor fora do intervalo plausível (máximo {m})",{m:dec(rule.max)});
  return null}
-const lesN=x=>numErr(x.numero,NUM_RULES["les.numero"])?1:(parseInt(x.numero||"1",10)||1);
+const lesN=x=>numErr(x.numero,NUM_RULES["les.numero"])?1:(num(x.numero)||1);
 const lesT=x=>numErr(x.tamanho,NUM_RULES["les.tamanho"])?NaN:num(x.tamanho);
 function numInput(inp,ruleKey,getV){const rule=NUM_RULES[ruleKey];if(!rule)return null;
  if(rule.min!=null)inp.min=String(rule.min);else if(rule.gt!=null)inp.min="0";if(rule.max!=null)inp.max=String(rule.max);if(rule.int)inp.step="1";
@@ -630,7 +708,15 @@ function numInput(inp,ruleKey,getV){const rule=NUM_RULES[ruleKey];if(!rule)retur
 function updRtuCount(){const c=document.getElementById("rtuCount");if(!c)return;const it=rtuItems();const k=it.filter(f=>filled(R.d[f.id])).length;c.textContent=T("{n} de {t} itens",{n:k,t:it.length});c.className="n"+(k<it.length?" pend":"")}
 const rtuItems=()=>SECTIONS.find(x=>x.id==="rtu").fields.filter(f=>/^\d/.test(f.label));
 const filled=v=>Array.isArray(v)?v.length>0:v!=null&&v!=="";
-function age(s){if(!s)return null;const b=new Date(s+"T00:00"),n=new Date();if(isNaN(b))return null;let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a>=0&&a<130?a:null}
+function age(s,reference=today()){
+ if(!s)return null;
+ const birth=new Date(s+"T00:00"),exam=new Date(reference+"T00:00");
+ if(isNaN(birth)||isNaN(exam))return null;
+ let years=exam.getFullYear()-birth.getFullYear();
+ const month=exam.getMonth()-birth.getMonth();
+ if(month<0||(month===0&&exam.getDate()<birth.getDate()))years--;
+ return years>=0&&years<130?years:null
+}
 function monthsBetween(a,b){if(!a)return null;const x=new Date(a+"T00:00"),y=new Date((b||today())+"T00:00");if(isNaN(x)||isNaN(y))return null;let m=(y.getFullYear()-x.getFullYear())*12+(y.getMonth()-x.getMonth());if(y.getDate()<x.getDate())m--;return m}
 /* elapsed time, without "ago" ("3 meses", "2 years and 1 month") */
 const UNITS={pt:{m1:"mês",m:"meses",y:"anos",lt:"menos de 1 mês",and:" e "},en:{m1:"month",m:"months",y:"years",lt:"less than 1 month",and:" and "},es:{m1:"mes",m:"meses",y:"años",lt:"menos de 1 mes",and:" y "}};
@@ -695,11 +781,11 @@ function rtuAutoSummary(fs){const has=id=>fs.some(f=>f.id===id);
   el("ul",{},parts),
   el("button",{type:"button",class:"btn ghost",onclick:()=>{OPEN.add("rtuAuto");render()}},T("Editar estes itens")))}
 
-function setConclusion(){const go=()=>{R.d.conclusao=autoConclusion();R.concSig=findSig();changed(true)};
+function setConclusion(){const go=()=>{R.d.conclusao=autoConclusion();recordConclusionSignature();changed(true)};
  if(R.d.conclusao&&R.d.conclusao.trim()&&R.d.conclusao.trim()!==autoConclusion().trim())ask(T("Substituir a conclusão atual pela sugestão gerada a partir dos achados?"),go,T("Substituir"));else go()}
 
 function renderBanner(){const b=$("#banner");b.replaceChildren();
- if(locked())b.append(el("div",{class:"banner final"},el("p",{},el("b",{},T("Laudo finalizado")),R.finalizedAt?" "+T("em {d}",{d:fmtDateTime(R.finalizedAt)}):"",T(". Para alterar, reabra o laudo; ele volta a ser rascunho.")),el("button",{type:"button",class:"btn",onclick:()=>ask(T("Reabrir este laudo para edição? Ele voltará ao status de rascunho e precisará ser finalizado de novo."),()=>{R.status="rascunho";R.reopenedAt=Date.now();delete R.finalizedAt;changed(true);toast(T("Laudo reaberto como rascunho"))},T("Reabrir"))},T("Reabrir para edição"))));
+ if(locked())b.append(el("div",{class:"banner final"},el("p",{},el("b",{},T("Laudo finalizado")),R.finalizedAt?" "+T("em {d}",{d:fmtDateTime(R.finalizedAt)}):"",T(". Para alterar, reabra o laudo; ele volta a ser rascunho.")),el("button",{type:"button",class:"btn",onclick:()=>ask(T("Reabrir este laudo para edição? Ele voltará ao status de rascunho e precisará ser finalizado de novo."),()=>{if(finalizing.has(R))return;R.status="rascunho";delete R.finalizedAt;changed(true);toast(T("Laudo reaberto como rascunho"))},T("Reabrir"))},T("Reabrir para edição"))));
 }
 
 /* ---------- bladder map ---------- */
@@ -728,7 +814,10 @@ function zoneAt(x,y){
  if(x>MAP.XR)return"Parede lateral esquerda";
  return y<MAP.YAP?"Parede anterior":"Parede posterior"}
 const ZONE_C={"Cúpula":[156,44],"Parede anterior":[120,72],"Parede posterior":[120,120],"Parede lateral direita":[44,124],"Parede lateral esquerda":[196,124],"Trígono":[120,182],"Colo vesical":[120,220],"Junto ao meato direito":[88,166],"Junto ao meato esquerdo":[152,166],"Dentro de divertículo":[60,74],"Uretra prostática":[120,226]};
-function markerPositions(){const used={};return R.lesions.map(L=>{if(Array.isArray(L.pos))return L.pos;const z=L.local||"";const c=ZONE_C[z]||[120,134];const i=used[z]=(used[z]||0)+1;const k=i-1;return[c[0]+[0,20,-20][k%3],c[1]+Math.floor(k/3)*20]})}
+function validMapPosition(pos){
+ return Array.isArray(pos)&&pos.length===2&&pos.every(Number.isFinite)&&pos[0]>=0&&pos[0]<=MAP.W&&pos[1]>=0&&pos[1]<=MAP.H
+}
+function markerPositions(){const used={};return R.lesions.map(L=>{if(validMapPosition(L.pos))return L.pos;const z=L.local||"";const c=Object.hasOwn(ZONE_C,z)?ZONE_C[z]:[120,134];const i=used[z]=(used[z]||0)+1;const k=i-1;return[c[0]+[0,20,-20][k%3],c[1]+Math.floor(k/3)*20]})}
 function dashLines(){const L=[];const[a,b]=hSpan(MAP.YCUP);L.push([[a+4,MAP.YCUP],[b-4,MAP.YCUP]]);
  L.push([[MAP.XL,MAP.YCUP],[MAP.XL,MAP.MD[1]-8]]);L.push([[MAP.XR,MAP.YCUP],[MAP.XR,MAP.ME[1]-8]]);
  L.push([[MAP.XL,MAP.YAP],[MAP.XR,MAP.YAP]]);
@@ -849,23 +938,100 @@ function renderPhotos(kind){
  return d}
 function camIcon(){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","2");s.innerHTML='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';return s}
 async function addFiles(files){
+ if(locked())return;
+ const report=R,kind=photoKind;
  const arr=[...(files||[])].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));
  if(!arr.length){toast(T("Escolha um arquivo de imagem."));return}
  toast(T("Processando foto…"));
- for(const f of arr){try{R.photos.push({src:await shrink(f),added:Date.now(),kind:photoKind})}catch(e){toast(T("Não foi possível ler {f}. Tente uma foto em JPG ou PNG.",{f:f.name}))}}
- changed(true);toast(arr.length>1?T("{n} fotos anexadas",{n:arr.length}):T("Foto anexada"))}
-function shrink(file,M=1800,q=0.82){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+ const photos=[];
+ let failed=0;
+ for(const f of arr){
+  try{photos.push({src:await shrink(f),added:Date.now(),kind})}
+  catch(e){failed++;toast(T("Não foi possível ler {f}. Tente uma foto em JPG ou PNG.",{f:f.name}))}
+ }
+ if(!photos.length)return;
+ if(R!==report||locked()){
+  toast(T("As fotos não foram anexadas porque o laudo foi trocado ou finalizado."));
+  return
+ }
+ report.photos.push(...photos);
+ changed(true);
+ const msg=photos.length>1?T("{n} fotos anexadas",{n:photos.length}):T("Foto anexada");
+ toast(failed?msg+" · "+T("{n} foto(s) não puderam ser lidas.",{n:failed}):msg)
+}
+function shrink(file,M=1800,q=0.82){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+   try{
+    const w=img.naturalWidth,h=img.naturalHeight;
+    const k=Math.min(1,M/Math.max(w,h));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(w*k));
+    canvas.height=Math.max(1,Math.round(h*k));
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const src=canvas.toDataURL("image/jpeg",q);
+    if(!src.startsWith("data:image/jpeg;base64,"))throw new Error("Invalid JPEG");
+    resolve(src)
+   }catch(e){reject(e)}
+   finally{URL.revokeObjectURL(url)}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Invalid image"))};
+  img.src=url
+ })
+}
 $("#inCam").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
 $("#inGal").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
 $("#btnPhotoTop").addEventListener("click",()=>{photoKind="ficha";document.getElementById("s_ficha").scrollIntoView()});
 $("#lightbox").addEventListener("click",()=>$("#lightbox").hidden=true);
 
 /* ---------- save (debounced, flushed before switching report or leaving) ---------- */
-let tmr=null,saving=null;
-function changed(rerender){R.updated=Date.now();if(R.mode==="rtu")R.d.rtu="Sim";pruneLinks(R);if(!locked()){syncRtu();if(FRASCOS_ON)syncFrascos()}$("#saveState").textContent=T("salvando…");if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}else{updConcWarn();updRtuCount();updRtuDiv()}clearTimeout(tmr);tmr=setTimeout(()=>{tmr=null;save()},500)}
-function save(){R.appVersion=APP_VERSION;R.lang=LANG;const snap=JSON.parse(JSON.stringify(R));const p=prefs.get();PREF_GLOBAL.forEach(k=>{if(snap.d[k])p[k]=snap.d[k]});PREF_MODE.forEach(k=>{if(snap.d[k])p[snap.mode+":"+k]=snap.d[k]});prefs.set(p);
- saving=store.put(snap).then(ok=>{prefs.setLast(snap.id);$("#saveState").textContent=T(ok?"salvo neste aparelho":"não salvo (armazenamento bloqueado)");return ok});return saving}
-async function flush(){if(tmr){clearTimeout(tmr);tmr=null;await save()}else if(saving)await saving}
+let tmr=null,saving=Promise.resolve(true),editRevision=0;
+const persisted=new WeakMap(),finalizing=new WeakSet();
+let failedSave=null;
+function changed(rerender){
+ editRevision++;
+ R.updated=Math.max(Date.now(),(R.updated||0)+1);
+ if(R.mode==="rtu")R.d.rtu="Sim";
+ pruneLinks(R);
+ if(!locked()){syncRtu();if(FRASCOS_ON)syncFrascos()}
+ $("#saveState").textContent=T("salvando…");
+ if(rerender){const y=window.scrollY;render();window.scrollTo(0,y)}
+ else{updConcWarn();updRtuCount();updRtuDiv()}
+ clearTimeout(tmr);
+ tmr=setTimeout(()=>{tmr=null;save()},500)
+}
+function save(){
+ const report=R;
+ report.appVersion=APP_VERSION;
+ report.lang=LANG;
+ const snap=JSON.parse(JSON.stringify(report)),p=prefs.get();
+ PREF_GLOBAL.forEach(k=>{if(snap.d[k])p[k]=snap.d[k]});
+ PREF_MODE.forEach(k=>{if(snap.d[k])p[snap.mode+":"+k]=snap.d[k]});
+ prefs.set(p);
+ saving=saving.then(async()=>{
+  const result=await store.put(snap,persisted.get(report)??null);
+  const ok=result==="saved";
+  if(ok)persisted.set(report,snap.updated??0);
+  if(R===report){
+   failedSave=ok?null:report;
+   prefs.setLast(snap.id);
+   if(result==="conflict"){
+    $("#saveState").textContent=T("O laudo foi alterado em outra aba. Esta edição não foi salva.");
+    toast(T("O laudo foi alterado em outra aba. Esta edição não foi salva."))
+   }else $("#saveState").textContent=T(ok?"salvo neste aparelho":"não salvo (armazenamento bloqueado)")
+  }
+  return ok
+ });
+ return saving
+}
+async function flush(){
+ if(tmr||failedSave===R){clearTimeout(tmr);tmr=null;return save()}
+ return saving
+}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush()});
 window.addEventListener("pagehide",()=>{flush()});
 window.addEventListener("beforeunload",e=>{if(tmr){flush();e.preventDefault();e.returnValue=""}});
@@ -887,7 +1053,7 @@ const LES_PROC_TXT={"Biópsia":["biópsia realizada","biopsied","biopsiada"],"Fu
 const LES_ASP_PL={"Papilífera":{pt:"papilíferas",es:"papilares"},"Séssil / sólida":{pt:"sésseis / sólidas",es:"sésiles / sólidas"},"Plana, eritematosa (suspeita de CIS)":{pt:"planas, eritematosas (suspeitas de CIS)",es:"planas, eritematosas (sospechosas de CIS)"},"Ulcerada":{pt:"ulceradas",es:"ulceradas"}};
 const PL_WORD={"pediculada":"pediculadas","próxima":"próximas","distante":"distantes","envolve":"envolvem","compromete":"comprometen","ressecada":"ressecadas","resecada":"resecadas","biopsiada":"biopsiadas","fulgurada":"fulguradas"};
 const LI=()=>LANG==="en"?1:LANG==="es"?2:0;
-function lesionText(L,i,bladder){const n=parseInt(L.numero||"1",10)||1;const asp=L.aspecto?lc(T(L.aspecto)):"";let t;
+function lesionText(L,i,bladder){const n=lesN(L);const asp=L.aspecto?lc(T(L.aspecto)):"";let t;
  if(LANG==="en"){/* English: descriptor before the noun ("flat, erythematous lesion (suspicious for CIS)") */
   const noun=(bladder?"bladder ":"")+(n>1?"lesions":"lesion");
   if(L.aspecto==="Cicatriz de RTU prévia")t=(n>1?n+" scars":"Scar")+" from previous TURBT";
@@ -974,6 +1140,8 @@ function autoConclusion(){
  return out.join("\n")}
 /* signature of the findings, to detect a conclusion written before the findings changed */
 const SIG_SKIP=new Set(["conclusao","conduta","conduta_obs","medico","crm","rqe","nome","nasc","idade","prontuario","convenio","local","solicitante","data","indicacao_obs","antec_obs"]);
+function lesionObsSignature(report){return JSON.stringify(report.lesions.map(L=>L.obs||""))}
+function recordConclusionSignature(){R.concSig=findSig();R.concObsSig=lesionObsSignature(R)}
 function findSig(){const d={};Object.keys(R.d).sort().forEach(k=>{if(!SIG_SKIP.has(k))d[k]=R.d[k]});const s=JSON.stringify([R.mode,d,R.noLesions,R.lesions.map(L=>{const c=Object.assign({},L);delete c.pos;delete c.obs;return c})]);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 /* conclusion checks work on text in any of the three languages; returns [full message, short label for the review] */
 /* conclusion types: "normal" (whole exam normal) admits no abnormal finding; "norec" (no evidence of recurrence / no bladder lesions) admits non-oncologic findings and resection scars, but no suspicious lesion */
@@ -982,7 +1150,7 @@ const NOREC_RE=/sem (evid[eê]ncia|sinais) de (recidiva|recorr[eê]ncia|neoplasi
 function concType(c){return NORMAL_RE.test(c)?"normal":NOREC_RE.test(c)?"norec":null}
 const LESION_RE=/les[aã]o|les[oõ]es|lesion|lesi[oó]n|tumo|neoplas|papil|vegeta|exophytic/i;
 function concIssues(){const c=(R.d.conclusao||"").trim(),o=[];if(!c)return o;const{items}=findings();
- if(R.concSig&&R.concSig!==findSig()){const s=T("Os achados foram alterados depois que a conclusão foi escrita.");o.push([s+" "+T("Revise a conclusão."),s])}
+ if(R.concSig&&(R.concSig!==findSig()||R.concObsSig!==lesionObsSignature(R))){const s=T("Os achados foram alterados depois que a conclusão foi escrita.");o.push([s+" "+T("Revise a conclusão."),s])}
  const ty=concType(c),short=t=>t.length>90?t.slice(0,88)+"…":t;
  if(ty){const block=items.filter(x=>ty==="normal"?["onc","other","insp"].includes(x.k):x.k==="onc");
   if(block.length){const s=T("Conclusão incompatível com os achados");const what=T(ty==="normal"?"conclusão de exame normal":"conclusão “sem evidência de recidiva”");const det=T("{c} com {x}",{c:what,x:block.map(x=>lc(short(x.t))).join("; ")});o.push([s+": "+det+". "+T("Impede a finalização."),s,"contra",det])}
@@ -999,7 +1167,7 @@ $("#btnNormal").addEventListener("click",()=>{
  const conflicts=targets.filter(f=>{const v=R.d[f.id];return filled(v)&&JSON.stringify(v)!==JSON.stringify(f.normal)});
  const apply=(onlyEmpty)=>{targets.forEach(f=>{if(onlyEmpty&&filled(R.d[f.id]))return;R.d[f.id]=Array.isArray(f.normal)?[...f.normal]:f.normal});
   if(!onlyEmpty){R.lesions=[];R.noLesions=true;pruneLinks(R)}else if(!R.lesions.length)R.noLesions=true;
-  if(!filled(R.d.conclusao)){R.d.conclusao=autoConclusion();R.concSig=findSig()}
+  if(!filled(R.d.conclusao)){R.d.conclusao=autoConclusion();recordConclusionSignature()}
   changed(true);toast(T(onlyEmpty?"Campos vazios preenchidos como normais. Achados já registrados foram mantidos.":"Achados normais preenchidos. Ajuste o que for diferente."))};
  if(!conflicts.length&&!R.lesions.length){apply(false);return}
  const items=[];if(R.lesions.length)items.push(T("{n} lesão(ões) registrada(s) no mapa",{n:R.lesions.length}));if(R.lesions.length&&linkedPhotos())items.push(T("Vínculo de {n} foto(s) com as lesões (as fotos são mantidas)",{n:linkedPhotos()}));conflicts.forEach(f=>items.push(T(f.label)+": "+(Array.isArray(R.d[f.id])?tv(R.d[f.id],f.id).join(", "):tv(R.d[f.id],f.id))));
@@ -1059,14 +1227,59 @@ function review(kind){return new Promise(res=>{
  dlg({title:pend?T("Revisão do laudo · {n} pendência(s)",{n:pend}):T("Revisão do laudo"),body,
   buttons:[{label:T(pend?"Voltar e revisar":"Cancelar"),value:null},{label:T(lbl[0]),value:"draft"},{label:T(lbl[1]),value:"final",cls:"primary",needs:pend?ack:null,disabled:blk.length>0||con.length>0}]}).then(res)})}
 async function emit(kind){
+ const report=R,lang=LANG,revision=editRevision;
+ const current=()=>R===report&&LANG===lang&&editRevision===revision;
  await flush();
- const r=await review(kind);if(!r)return;
- if(r==="final"&&!locked()&&contradictions().length){toast(T("Corrija as contradições clínicas para finalizar."));return}
- if(r==="final"&&!locked()&&finalBlockers().length){toast(T("Preencha {x} para finalizar.",{x:finalBlockers().join(", ")}));return}
- if(r==="final"&&!locked()){R.status="finalizado";R.finalizedAt=Date.now();R.finalSig=findSig();changed(true);await flush()}
- if(kind==="pdf"){toast(T("Gerando PDF…"));const doc=await makePdf();if(!doc){if(!IN_ARTIFACT){printNow();return}toast(T("Não foi possível carregar o gerador de PDF."));return}await offerFile(fileBase()+".pdf",doc.output("blob"))}
- else if(kind==="print")printNow();
- else copyText()}
+ if(!current()||!$("#lock").hidden||finalizing.has(report))return;
+ const r=await review(kind);
+ if(!r||!$("#lock").hidden)return;
+ if(!current()){toast(T("O laudo mudou. Revise antes de emitir."));return}
+ if(r==="final"&&!locked()){
+  if(contradictions().length){toast(T("Corrija as contradições clínicas para finalizar."));return}
+  if(finalBlockers().length){toast(T("Preencha {x} para finalizar.",{x:finalBlockers().join(", ")}));return}
+  clearTimeout(tmr);
+  tmr=null;
+  const originalUpdated=report.updated;
+  const final={...report,status:"finalizado",finalizedAt:Date.now(),updated:Math.max(Date.now(),(report.updated||0)+1)};
+  Object.assign(report,final);
+  render();
+  const resultPromise=store.put(final,persisted.get(report)??null,false);
+  saving=resultPromise.then(result=>result==="saved");
+  const result=await resultPromise;
+  finalizing.delete(report);
+  if(result!=="saved"){
+   report.status="rascunho";
+   report.updated=originalUpdated;
+   delete report.finalizedAt;
+   if(R===report){failedSave=report;render()}
+   toast(T("Não foi possível salvar a finalização. O laudo permanece como rascunho."));
+   return
+  }
+  persisted.set(report,final.updated);
+  if(failedSave===report)failedSave=null;
+  if(!current()||!$("#lock").hidden)return
+ }
+ try{
+  if(kind==="pdf"){
+   toast(T("Gerando PDF…"));
+   const J=window.jspdf&&window.jspdf.jsPDF;
+   if(!J){
+    if(!IN_ARTIFACT)printNow();
+    else toast(T("Não foi possível carregar o gerador de PDF."));
+    return
+   }
+   const st=settings(),mark=await logoPng(),sizes=new Map();
+   if(st.logo)sizes.set(st.logo,await dimOf(st.logo));
+   for(const p of report.photos){if(!sizes.has(p.src))sizes.set(p.src,await dimOf(p.src))}
+   if(!$("#lock").hidden)return;
+   if(!current()){toast(T("O laudo mudou. Revise antes de emitir."));return}
+   const filename=fileBase()+".pdf";
+   const doc=makePdf(J,st,mark,sizes);
+   await offerFile(filename,doc.output("blob"))
+  }else if(kind==="print")printNow();
+  else copyText()
+ }catch(e){toast(T("Não foi possível emitir o laudo."))}
+}
 
 /* ---------- PDF ---------- */
 function drawMapPdf(doc,x0,y0,w){const s=w/MAP.W;const P=(p)=>[x0+p[0]*s,y0+p[1]*s];
@@ -1082,20 +1295,27 @@ function drawMapPdf(doc,x0,y0,w){const s=w/MAP.W;const P=(p)=>[x0+p[0]*s,y0+p[1]
  const pos=markerPositions();doc.setFont("helvetica","bold");doc.setFontSize(7.5);
  R.lesions.forEach((L,i)=>{const p=P(pos[i]);doc.setFillColor(178,58,58);doc.setDrawColor(L.indice?20:255);doc.setLineWidth(.6);doc.circle(p[0],p[1],9*s,"FD");doc.setTextColor(255);doc.text(String(i+1),p[0],p[1]+1.05,{align:"center"})});
  doc.setTextColor(20);doc.setDrawColor(200)}
-async function makePdf(){
- const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
- const st=settings();
+function makePdf(J,st,mark,sizes){
  const doc=new J({unit:"mm",format:"a4"});
  /* standard PDF fonts only cover Latin-1/WinAnsi: replace symbols they cannot draw */
  const clean=t=>Array.isArray(t)?t.map(clean):typeof t==="string"?t.replace(/≤/g,"<=").replace(/≥/g,">=").replace(/[^\x00-\xff–—‘’“”•…€]/g,"?"):t;
  const _text=doc.text.bind(doc),_split=doc.splitTextToSize.bind(doc),_tw=doc.getTextWidth.bind(doc);
  doc.text=(t,...a)=>_text(clean(t),...a);doc.splitTextToSize=(t,...a)=>_split(clean(t),...a);doc.getTextWidth=t=>_tw(clean(t));const W=210,H=297,M=18,CW=W-2*M,BOT=H-M-6;let y=M;
  const ensure=h=>{if(y+h>BOT){doc.addPage();y=M+4}};
+ const drawLines=(lines,x,lineHeight=4.6)=>{
+  for(let start=0;start<lines.length;){
+   ensure(lineHeight);
+   const count=Math.min(lines.length-start,Math.max(1,Math.floor((BOT-y)/lineHeight)));
+   doc.text(lines.slice(start,start+count),x,y);
+   y+=count*lineHeight;
+   start+=count
+  }
+ };
  const accent=[31,94,140];
  /* header: logo + institution (or CystoReport), exam date/place */
- let hx=M;const brandOnly=!st.logo&&!st.inst,mark=await logoPng();
+ let hx=M;const brandOnly=!st.logo&&!st.inst;
  if(brandOnly&&mark){doc.addImage(mark,"PNG",M,y-3.5,13,13);hx=M+16}
- if(st.logo){try{const dm=await dimOf(st.logo);const hh=12,ww=Math.min(36,dm[0]/dm[1]*hh);doc.addImage(st.logo,st.logo.startsWith("data:image/png")?"PNG":"JPEG",M,y-2,ww,hh);hx=M+ww+4}catch(e){}}
+ if(st.logo){try{const dm=sizes.get(st.logo);const hh=12,ww=Math.min(36,dm[0]/dm[1]*hh);doc.addImage(st.logo,st.logo.startsWith("data:image/png")?"PNG":"JPEG",M,y-2,ww,hh);hx=M+ww+4}catch(e){}}
  doc.setFont("helvetica","bold");doc.setFontSize(brandOnly?17:14);
  if(brandOnly){doc.setTextColor(36,127,153);doc.text("Cysto",hx,y+3.5);doc.setTextColor(13);doc.text("Report",hx+doc.getTextWidth("Cysto"),y+3.5)}
  else{doc.setTextColor(...accent);doc.text(doc.splitTextToSize(st.inst||"CystoReport",110)[0],hx,y+3)}
@@ -1120,16 +1340,47 @@ async function makePdf(){
   if(s.id==="lesoes"&&R.lesions.length){
    /* bladder map with numbered lesions next to the legend */
    const mw=58,mh=mw;doc.setFont("helvetica","normal");doc.setFontSize(9.5);
-   const lx=M+mw+6,lw=CW-mw-6;const blocks=s.lines.map(l=>doc.splitTextToSize(l.num?l.num+". "+l.text:String(l),lw));const lh=blocks.reduce((a,b)=>a+b.length*4.3+1.5,0);
-   ensure(Math.min(Math.max(mh,lh),BOT-M-10));const y0=y;drawMapPdf(doc,M,y0-2,mw);
-   doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20);let ly=y0+2;
-   blocks.forEach((b,i)=>{if(ly+b.length*4.3>BOT){doc.addPage();ly=M+4}doc.setFont("helvetica","bold");doc.text(b[0].split(".")[0]+".",lx,ly);doc.setFont("helvetica","normal");doc.text([b[0].replace(/^\d+\.\s*/,"")].concat(b.slice(1)),lx+5,ly);ly+=b.length*4.3+1.5});
-   doc.setFontSize(7.5);doc.setTextColor(110);doc.text(T("Vista frontal: direita do paciente à esquerda."),M,y0+mh+1);
-   y=Math.max(y0+mh+4,ly)+1;doc.setFontSize(10);doc.setTextColor(20);return}
+   const lx=M+mw+6,lw=CW-mw-6;
+   const y0=y;
+   drawMapPdf(doc,M,y0-2,mw);
+   doc.setFontSize(7.5);doc.setTextColor(110);
+   doc.text(T("Vista frontal: direita do paciente à esquerda."),M,y0+mh+1);
+   doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20);
+   y=y0+2;
+   const mapPage=doc.getNumberOfPages();
+   for(const l of s.lines){
+    ensure(4.3);
+    doc.setFont("helvetica","bold");
+    doc.text(l.num+".",lx,y);
+    doc.setFont("helvetica","normal");
+    drawLines(doc.splitTextToSize(l.text,lw-5),lx+5,4.3);
+    y+=1.5
+   }
+   if(doc.getNumberOfPages()===mapPage)y=Math.max(y,y0+mh+4);
+   y+=1;doc.setFontSize(10);doc.setTextColor(20);return
+  }
   s.lines.forEach(l=>{
-   if(typeof l==="string"||l.num){const w=doc.splitTextToSize((l.num?l.num+". ":"• ")+(l.text||l),CW-2);ensure(w.length*4.6);doc.setFont("helvetica","normal");doc.text(w,M+1,y);y+=w.length*4.6+.8;return}
-   if(l.block){const w=doc.splitTextToSize(l.text,CW);ensure(5+w.length*4.6);doc.setFont("helvetica","bold");doc.text(l.label+":",M,y);y+=4.8;doc.setFont("helvetica","normal");doc.text(w,M,y);y+=w.length*4.6+1;return}
-   doc.setFont("helvetica","bold");const lb=l.label+": ";const full=doc.getTextWidth(lb);if(full>CW*.5){const w=doc.splitTextToSize(l.text,CW-6);ensure(4.8+w.length*4.6);doc.text(lb,M,y);y+=4.8;doc.setFont("helvetica","normal");doc.text(w,M+6,y);y+=w.length*4.6+.8;return}doc.setFont("helvetica","normal");const w=doc.splitTextToSize(l.text,CW-full);ensure(w.length*4.6);doc.setFont("helvetica","bold");doc.text(lb,M,y);doc.setFont("helvetica","normal");doc.text(w,M+full,y);y+=w.length*4.6+.8})});
+   if(typeof l==="string"||l.num){
+    doc.setFont("helvetica","normal");
+    drawLines(doc.splitTextToSize((l.num?l.num+". ":"• ")+(l.text||l),CW-2),M+1);
+    y+=.8;return
+   }
+   const label=l.label+": ";
+   doc.setFont("helvetica","bold");
+   const width=doc.getTextWidth(label);
+   if(l.block||width>CW*.5){
+    ensure(9.4);doc.text(label,M,y);y+=4.8;
+    doc.setFont("helvetica","normal");
+    const indent=l.block?0:6;
+    drawLines(doc.splitTextToSize(l.text,CW-indent),M+indent)
+   }else{
+    ensure(4.6);doc.text(label,M,y);
+    doc.setFont("helvetica","normal");
+    drawLines(doc.splitTextToSize(l.text,CW-width),M+width)
+   }
+   y+=.8
+  })
+ });
  const notes=[];if(endoP.length)notes.push(T("{n} imagem(ns) endoscópica(s)",{n:endoP.length}));if(fichaP.length)notes.push(T("{n} foto(s) da ficha manual",{n:fichaP.length}));
  if(notes.length){ensure(8);y+=3;doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(T("Anexos nas páginas seguintes: {x}.",{x:notes.join(T(" e "))}),CW),M,y);y+=4}
  ensure(30);y+=16;doc.setDrawColor(60);doc.setLineWidth(.3);doc.line(W/2-40,y,W/2+40,y);y+=4.5;doc.setFontSize(10);doc.setTextColor(20);doc.setFont("helvetica","bold");doc.text(drName(),W/2,y,{align:"center"});
@@ -1139,10 +1390,10 @@ async function makePdf(){
  const per=[1,2,4].includes(R.photoLayout)?R.photoLayout:2;const cols=per===4?2:1,rows=per===1?1:2;const top0=M+6;const cellW=(CW-(cols-1)*6)/cols,cellH=(BOT-top0-(rows-1)*4)/rows;
  for(let i=0;i<endoP.length;i++){const p=endoP[i];const slot=i%per;if(!slot){doc.addPage();doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text(T("Imagens endoscópicas"),M,M)}
   const cx=M+(slot%cols)*(cellW+6),cy=top0+Math.floor(slot/cols)*(cellH+4);const capT=T("Figura {n}",{n:i+1})+(p.lesao?" · "+T("Lesão {n}",{n:p.lesao}):"")+(p.legenda?" – "+p.legenda:"");doc.setFontSize(per===4?8.5:9.5);const cap=doc.splitTextToSize(capT,cellW);const capH=cap.length*4+3;
-  const dim=await dimOf(p.src);const k=Math.min(cellW/dim[0],(cellH-capH)/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",cx+(cellW-w)/2,cy,w,h);
+  const dim=sizes.get(p.src);const k=Math.min(cellW/dim[0],(cellH-capH)/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",cx+(cellW-w)/2,cy,w,h);
   doc.setTextColor(20);doc.text(cap,cx+cellW/2,cy+h+4,{align:"center"})}
  for(let i=0;i<fichaP.length;i++){const p=fichaP[i];doc.addPage();doc.setFontSize(9);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.text(T("Anexo {n} · Ficha manual",{n:i+1}),M,M);
-  const dim=await dimOf(p.src);const maxW=CW,maxH=BOT-M-6;const k=Math.min(maxW/dim[0],maxH/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",M+(maxW-w)/2,M+4,w,h)}
+  const dim=sizes.get(p.src);const maxW=CW,maxH=BOT-M-6;const k=Math.min(maxW/dim[0],maxH/dim[1]);const w=dim[0]*k,h=dim[1]*k;doc.addImage(p.src,"JPEG",M+(maxW-w)/2,M+4,w,h)}
  /* footer on every page: patient identification, status and page number */
  const pages=doc.getNumberOfPages();const tag=patientTag();
  for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(210);doc.setLineWidth(.2);doc.line(M,H-12,W-M,H-12);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(90);
@@ -1182,7 +1433,9 @@ function printNow(){const pa=$("#printArea");pa.replaceChildren(el("h1",{},docTi
  R.photos.filter(isEndo).forEach((p,j)=>{pa.append(el("img",{src:p.src,alt:T("Imagem endoscópica")}),el("p",{style:"text-align:center"},T("Figura {n}",{n:j+1})+(p.lesao?" · "+T("Lesão {n}",{n:p.lesao}):"")+(p.legenda?" – "+p.legenda:"")))});
  R.photos.filter(p=>!isEndo(p)).forEach(p=>pa.append(el("img",{src:p.src,alt:T("Ficha manual")})));
  $("#printFoot").textContent=patientTag()+" · CystoReport · "+statusLine();
- window.print()}
+ try{window.print()}catch(e){clearPrint();throw e}}
+window.addEventListener("afterprint",clearPrint);
+function clearPrint(){$("#printArea").replaceChildren();$("#printFoot").textContent=""}
 if(!IN_ARTIFACT){$("#btnPrint").hidden=false;$("#btnPrint").addEventListener("click",()=>emit("print"))}
 function copyText(){const t=plainText();const fb=()=>{const ta=el("textarea",{style:"position:fixed;top:0;left:0;opacity:0"});ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();toast(T(ok?"Texto do laudo copiado":"Não foi possível copiar neste aparelho."))};
  try{navigator.clipboard.writeText(t).then(()=>toast(T("Texto do laudo copiado")),fb)}catch(e){fb()}}
@@ -1235,10 +1488,15 @@ async function openList(){await flush();$("#drawer").hidden=false;await drawList
 async function drawList(){const q=($("#q").value||"").toLowerCase();const all=(await store.all()).map(normalize).sort((a,b)=>b.updated-a.updated);const L=$("#list");L.replaceChildren();
  const shown=all.filter(r=>!q||((r.d.nome||"")+" "+(r.d.prontuario||"")).toLowerCase().includes(q));
  if(!shown.length)L.append(el("p",{class:"empty"},T(all.length?"Nenhum laudo encontrado.":"Nenhum laudo salvo ainda.")));
- shown.forEach(r=>L.append(el("div",{class:"item"+(r.id===R.id?" cur":""),role:"button",tabindex:"0",onclick:()=>{load(r);$("#drawer").hidden=true},onkeydown:e=>{if(e.key==="Enter"){load(r);$("#drawer").hidden=true}}},
+ shown.forEach(r=>L.append(el("div",{class:"item"+(r.id===R.id?" cur":""),role:"button",tabindex:"0",onclick:()=>{load(r);$("#drawer").hidden=true},onkeydown:e=>{if(e.target===e.currentTarget&&(e.key==="Enter"||e.key===" ")){e.preventDefault();load(r);$("#drawer").hidden=true}}},
   el("div",{class:"t"},el("b",{},r.d.nome||T("Sem nome"),el("span",{class:"badge "+(r.status==="finalizado"?"final":"draft")},T(r.status==="finalizado"?"Finalizado":"Rascunho"))),el("span",{},[T(MODES[r.mode].short),fmtDate(r.d.data),r.d.prontuario,r.photos&&r.photos.length?T("{n} foto(s)",{n:r.photos.length}):""].filter(Boolean).join(" · "))),
-  el("button",{type:"button",class:"btn ghost danger","aria-label":T("Excluir laudo"),onclick:e=>{e.stopPropagation();ask(T("Excluir o laudo de {n}? Isso não pode ser desfeito.",{n:r.d.nome||T("paciente sem nome")}),async()=>{await store.del(r.id);if(r.id===R.id){clearTimeout(tmr);tmr=null;R=blank(R.mode);showHome()}drawList()},T("Excluir"))}},T("Excluir")))))}
-async function load(r){await flush();R=normalize(JSON.parse(JSON.stringify(r)));prefs.setLast(R.id);document.body.classList.remove("homeview");render();window.scrollTo(0,0)}
+  el("button",{type:"button",class:"btn ghost danger","aria-label":T("Excluir laudo"),onclick:e=>{e.stopPropagation();ask(T("Excluir o laudo de {n}? Isso não pode ser desfeito.",{n:r.d.nome||T("paciente sem nome")}),async()=>{if(!(await store.del(r.id))){toast(T("Não foi possível excluir o laudo."));return}if(r.id===R.id){clearTimeout(tmr);tmr=null;R=blank(R.mode);showHome()}drawList()},T("Excluir"))}},T("Excluir")))))}
+async function load(r){
+ await flush();
+ const latest=await store.get(r.id);
+ if(!latest){await drawList();return}
+ r=latest;
+ R=normalize(JSON.parse(JSON.stringify(r)));persisted.set(R,memoryRevision.has(r)?memoryRevision.get(r):r.updated??0);prefs.setLast(R.id);document.body.classList.remove("homeview");render();window.scrollTo(0,0)}
 $("#btnList").addEventListener("click",openList);
 $("#btnCloseList").addEventListener("click",()=>$("#drawer").hidden=true);
 $("#drawer").addEventListener("click",e=>{if(e.target.id==="drawer")$("#drawer").hidden=true});
@@ -1251,7 +1509,7 @@ const b64=buf=>{const a=new Uint8Array(buf);let s="";for(let i=0;i<a.length;i+=3
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function pwKey(pw,salt,iter){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function encryptJSON(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=310000;const key=await pwKey(pw,salt,iter);const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{app:"cystoreport",v:2,enc:"AES-GCM-256",kdf:"PBKDF2-SHA256",iter,salt:b64(salt),iv:b64(iv),data:b64(ct)}}
-async function decryptJSON(j,pw){const key=await pwKey(pw,unb64(j.salt),j.iter);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.iv)},key,unb64(j.data));return JSON.parse(new TextDecoder().decode(pt))}
+async function decryptJSON(j,pw){if(j.v!==2||j.enc!=="AES-GCM-256"||j.kdf!=="PBKDF2-SHA256"||!Number.isInteger(j.iter)||j.iter<1||j.iter>1000000)throw new Error("Invalid backup envelope");const salt=unb64(j.salt),iv=unb64(j.iv);if(salt.length!==16||iv.length!==12)throw new Error("Invalid backup envelope");const key=await pwKey(pw,salt,j.iter);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,unb64(j.data));return JSON.parse(new TextDecoder().decode(pt))}
 $("#btnExport").addEventListener("click",async()=>{await flush();const all=await store.all();if(!all.length){toast(T("Não há laudos para exportar."));return}
  const p1=el("input",{type:"password",autocomplete:"new-password",id:"bk1"}),p2=el("input",{type:"password",autocomplete:"new-password",id:"bk2"}),msg=el("p",{class:"note",style:"color:var(--danger)"});
  const body=el("div",{style:"display:flex;flex-direction:column;gap:10px"},el("p",{class:"note"},T("O arquivo de backup contém dados de pacientes e é sempre criptografado (AES-256). Ele só abre neste app com a mesma senha. Sem a senha não há como recuperar o conteúdo.")),
@@ -1259,7 +1517,34 @@ $("#btnExport").addEventListener("click",async()=>{await flush();const all=await
  if(!CRYPTO_OK){await dlg({title:T("Backup indisponível nesta página"),body:el("p",{},T("O backup é sempre criptografado, e este navegador não oferece criptografia nesta página. Abra o app pelo endereço https ou use um navegador atualizado.")),buttons:[{label:T("Fechar"),value:null,cls:"primary"}]});return}
  const v=await dlg({title:T("Backup de {n} laudo(s)",{n:all.length}),body,buttons:[{label:T("Cancelar"),value:null},{label:T("Exportar com senha"),value:"enc",cls:"primary",check:()=>{if(p1.value.length<8){msg.textContent=T("A senha precisa ter pelo menos 8 caracteres.");return false}if(p1.value!==p2.value){msg.textContent=T("As senhas não conferem.");return false}return true}}]});
  if(!v)return;const payload={app:"laudo-cistoscopia",v:1,laudos:all};
- toast(T("Criptografando…"));const enc=await encryptJSON(payload,p1.value);await offerFile("cystoreport-backup-"+today()+".protegido.json",JSON.stringify(enc))});
+ toast(T("Criptografando…"));try{const enc=await encryptJSON(payload,p1.value);await offerFile("cystoreport-backup-"+today()+".protegido.json",JSON.stringify(enc))}catch(e){toast(T("Não foi possível exportar o backup."))}});
+function validateBackup(records){
+ const object=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
+ const optional=(value,valid)=>value==null||valid(value);
+ const text=value=>typeof value==="string";
+ const scalar=value=>text(value)||typeof value==="number"&&Number.isFinite(value);
+ const collection=(value,valid)=>optional(value,v=>Array.isArray(v)&&v.every(valid));
+ const image=value=>text(value)&&/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/i.test(value);
+ const reports=new Map();
+ for(const r of records){
+  if(!object(r)||!text(r.id)||!r.id.trim()||!object(r.d)||
+     !optional(r.mode,v=>Object.hasOwn(MODES,v))||
+     !optional(r.status,v=>v==="rascunho"||v==="finalizado")||
+     !optional(r.updated,v=>Number.isSafeInteger(v)&&v>=0)||
+     !optional(r.rtuAuto,object)||
+     !collection(r.lesions,L=>object(L)&&["local","aspecto","base","meato_rel","proc","obs"].every(k=>optional(L[k],text))&&
+       ["numero","tamanho"].every(k=>optional(L[k],scalar)))||
+     !collection(r.photos,p=>object(p)&&image(p.src)&&optional(p.legenda,text)&&optional(p.lesao,scalar))||
+     !collection(r.frascos,f=>object(f)&&optional(f.desc,text)))throw new Error("Invalid report");
+  for(const f of ALLF){
+   if(!optional(r.d[f.id],v=>f.type==="chips"?Array.isArray(v)&&v.every(text):f.type==="number"?scalar(v):text(v)))throw new Error("Invalid field");
+  }
+  for(const L of r.lesions||[]){if(!validMapPosition(L.pos))delete L.pos}
+  const previous=reports.get(r.id);
+  if(!previous||(r.updated||0)>=(previous.updated||0))reports.set(r.id,r)
+ }
+ return [...reports.values()]
+}
 $("#btnImport").addEventListener("click",()=>$("#inBackup").click());
 $("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(err){toast(T("Arquivo de backup inválido."));return}
  if(j&&j.enc){if(!CRYPTO_OK){toast(T("Este navegador não consegue abrir backups com senha nesta página."));return}
@@ -1267,20 +1552,38 @@ $("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.t
   const v=await dlg({title:T("Backup protegido por senha"),body:el("div",{style:"display:flex;flex-direction:column;gap:10px"},el("label",{class:"fld",for:"bkin"},T("Senha do backup"),p),msg),buttons:[{label:T("Cancelar"),value:null},{label:T("Abrir"),value:"ok",cls:"primary",check:async()=>{try{out=await decryptJSON(j,p.value);return true}catch(err){msg.textContent=T("Senha incorreta ou arquivo danificado.");return false}}}]});
   if(!v||!out)return;j=out}
  const arr=Array.isArray(j)?j:j&&j.laudos;if(!Array.isArray(arr)){toast(T("Arquivo de backup inválido."));return}
- await flush();const cur=new Map((await store.all()).map(r=>[r.id,r]));let n=0,kept=0;
- for(const r of arr){if(!(r&&r.id&&r.d))continue;const c=cur.get(r.id);if(c&&(c.updated||0)>(r.updated||0)){kept++;continue}await store.put(r);n++}
- toast(T("{n} laudo(s) restaurado(s)",{n})+(kept?T("; {k} mais recente(s) neste aparelho mantido(s)",{k:kept}):""));drawList()});
+ let reports;
+  try{reports=validateBackup(arr)}
+  catch(err){toast(T("Arquivo de backup inválido."));return}
+  const report=R,revision=editRevision;
+  if(!(await flush())&&failedSave===report)return;
+  const result=await store.restore(reports);
+  if(!result){toast(T("Não foi possível restaurar o backup."));return}
+  if(R===report&&revision===editRevision&&result.ids.has(report.id)){
+   const restored=reports.find(r=>r.id===report.id);
+   R=normalize(restored);
+   persisted.set(R,R.updated??0);
+   if(!document.body.classList.contains("homeview"))render()
+  }
+  const {restored:n,kept}=result;
+  toast(T("{n} laudo(s) restaurado(s)",{n})+(kept?T("; {k} mais recente(s) neste aparelho mantido(s)",{k:kept}):""));
+  drawList()
+});
 
 /* anonymised CSV for quality / research (no name, record number, birth date, place or physician).
    Column names and values are the internal Portuguese codes whatever the interface language, so exports stay comparable. */
 $("#btnCsv").addEventListener("click",async()=>{await flush();const all=(await store.all()).map(normalize);if(!all.length){toast(T("Não há laudos para exportar."));return}
  const it=rtuItems();
  const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_tumores","n_regioes_acometidas","n_cicatrizes_rtu","cicatrizes_achado","maior_dimensao_tumoral_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao","versao_app","versao_exportacao","idioma_laudo"];
- const rows=all.map(r=>{const sv=R;R=r;const d=r.d;const scar=x=>x.aspecto==="Cicatriz de RTU prévia";const L=r.lesions.filter(x=>!scar(x));const S=r.lesions.filter(scar);const cnt=a=>a.reduce((s,x)=>s+lesN(x),0);const mx=Math.max(0,...L.map(lesT).filter(x=>x>0));const cisL=r.lesions.some(x=>/CIS/.test(x.aspecto||""));const pend=reviewItems().filter(x=>!x[0]).length;
+ const rows=all.map(r=>{const sv=R;R=r;try{const d=r.d;const scar=x=>x.aspecto==="Cicatriz de RTU prévia";const L=r.lesions.filter(x=>!scar(x));const S=r.lesions.filter(scar);const cnt=a=>a.reduce((s,x)=>s+lesN(x),0);const mx=Math.max(0,...L.map(lesT).filter(x=>x>0));const cisL=r.lesions.some(x=>/CIS/.test(x.aspecto||""));const pend=reviewItems().filter(x=>!x[0]).length;
   const row={modalidade:MODES[r.mode].short,status:r.status,ano_mes_exame:(d.data||"").slice(0,7),idade:d.idade||"",sexo:d.sexo||"",indicacao:(d.indicacao||[]).join(" | "),antecedente_tumor:d.hist_tu||"",situacao:d.hist_tipo||"",risco_eau:d.risco||"",meses_desde_ultima_rtu:d.ult_rtu?(monthsBetween(d.ult_rtu,d.data)??""):"",bcg:hasBCG(d)?(d.bcg_status||"sim"):"",comparacao_anterior:d.comp_res||"",inspecao:d.inspecao?(d.inspecao==="Incompleta"?"incompleta":"completa"):"",n_tumores:r.lesions.length||r.noLesions?cnt(L):"",n_regioes_acometidas:r.lesions.length||r.noLesions?new Set(L.map(x=>x.local).filter(Boolean)).size:"",n_cicatrizes_rtu:r.lesions.length||r.noLesions?cnt(S):"",cicatrizes_achado:d.cicatriz||"",maior_dimensao_tumoral_cm:mx?String(mx).replace(".",","):"",suspeita_cis:(d.cis_susp==="Sim"||cisL)?"Sim":(d.cis_susp||""),
    checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend,versao_app:r.appVersion||"anterior a 1.3",versao_exportacao:APP_VERSION,idioma_laudo:r.lang||"pt"};
-  it.forEach(f=>{row[f.id]=r.mode==="rtu"?(Array.isArray(d[f.id])?d[f.id].join(" | "):d[f.id]||""):""});R=sv;return row});
- const q=v=>{const s=String(v==null?"":v);return/[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  it.forEach(f=>{row[f.id]=r.mode==="rtu"?(Array.isArray(d[f.id])?d[f.id].join(" | "):d[f.id]||""):""});return row}finally{R=sv}});
+ const q=v=>{
+  const raw=String(v??"");
+  const s=typeof v==="string"&&(/^\s*[=+@-]/.test(raw)||/^[\t\r\n]/.test(raw))?"'"+raw:raw;
+  return /[";\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s
+ };
  const csv="﻿"+cols.join(";")+"\n"+rows.map(r=>cols.map(c=>q(r[c])).join(";")).join("\n");
  await offerFile("cystoreport-anonimizado-"+today()+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}))});
 
@@ -1312,25 +1615,59 @@ $("#btnSettings").addEventListener("click",async()=>{const st=settings();
  setLang(lang);toast(T("Configurações salvas"));armLock()});
 
 let lastAct=Date.now(),hiddenAt=0;
-function lockOn(){const st=settings();if(!st.pinHash)return;flush();$("#lock").hidden=false;$("#pinIn").value="";$("#pinMsg").textContent="";setTimeout(()=>$("#pinIn").focus(),50)}
+let pinFocus=null;
+function setPinLocked(locked){
+ const panel=$("#lock");
+ panel.hidden=!locked;
+ document.body.classList.toggle("pin-locked",locked);
+ for(const element of document.body.children){
+  if(element!==panel&&element.tagName!=="SCRIPT")element.inert=locked
+ }
+}
+function lockOn(){
+ if(!settings().pinHash||!$("#lock").hidden)return;
+ flush();
+ if(dlgDone)dlgDone(null);
+ $("#lightbox").hidden=true;
+ clearPrint();
+ pinFocus=document.activeElement;
+ setPinLocked(true);
+ $("#pinIn").value="";
+ $("#pinMsg").textContent="";
+ $("#pinIn").focus()
+}
 function armLock(){lastAct=Date.now()}
 ["pointerdown","keydown","scroll","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
 setInterval(()=>{const st=settings();if(st.pinHash&&$("#lock").hidden&&Date.now()-lastAct>(st.lockMin||5)*60000)lockOn()},15000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")hiddenAt=Date.now();else{const st=settings();if(st.pinHash&&hiddenAt&&Date.now()-hiddenAt>(st.lockMin||5)*60000)lockOn()}});
-async function tryUnlock(){const st=settings();try{if(await pinHash($("#pinIn").value,st.pinSalt)===st.pinHash){$("#lock").hidden=true;lastAct=Date.now();return}}catch(e){}$("#pinMsg").textContent=T("PIN incorreto.");$("#pinIn").select()}
+async function tryUnlock(){const st=settings();try{if(await pinHash($("#pinIn").value,st.pinSalt)===st.pinHash){setPinLocked(false);lastAct=Date.now();if(pinFocus?.isConnected)pinFocus.focus();pinFocus=null;return}}catch(e){}$("#pinMsg").textContent=T("PIN incorreto.");$("#pinIn").select()}
 $("#pinGo").addEventListener("click",tryUnlock);$("#pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock()});
 
 /* ---------- dialogs + toast ---------- */
 let dlgDone=null;
-function dlg({title,body,buttons}){return new Promise(res=>{if(dlgDone)dlgDone(null);$("#dlgT").textContent=title;const B=$("#dlgB");B.replaceChildren(typeof body==="string"?el("p",{},body):body);
- const row=$("#dlgR");row.replaceChildren();const close=v=>{$("#dlg").hidden=true;dlgDone=null;res(v)};dlgDone=close;
+function dlg({title,body,buttons}){return new Promise(res=>{if(dlgDone)dlgDone(null);const previousFocus=document.activeElement;$("#dlgT").textContent=title;const B=$("#dlgB");B.replaceChildren(typeof body==="string"?el("p",{},body):body);
+ const row=$("#dlgR");row.replaceChildren();const close=v=>{$("#dlg").hidden=true;dlgDone=null;if(previousFocus?.isConnected)previousFocus.focus();res(v)};dlgDone=close;
  buttons.forEach(b=>{const bt=el("button",{type:"button",class:"btn"+(b.cls?" "+b.cls:""),disabled:b.disabled||null},b.label);
   if(b.needs){const upd=()=>{bt.disabled=!!b.disabled||!b.needs.checked};upd();b.needs.addEventListener("change",upd)}
-  bt.addEventListener("click",async()=>{if(b.check&&!(await b.check()))return;close(b.value)});row.append(bt)});
- $("#dlg").hidden=false;const f=B.querySelector("input:not([type=checkbox]),select")||row.lastChild;setTimeout(()=>f&&f.focus(),30)})}
+  bt.addEventListener("click",async()=>{
+   if(dlgDone!==close||bt.disabled)return;
+   bt.disabled=true;
+   try{if(!b.check||await b.check()){if(dlgDone===close)close(b.value)}}
+   catch(e){if(dlgDone===close)toast(T("Não foi possível concluir a ação."))}
+   finally{bt.disabled=!!b.disabled||!!b.needs&&!b.needs.checked}
+  });row.append(bt)});
+ $("#dlg").hidden=false;const f=B.querySelector("input:not([type=checkbox]),select")||row.lastChild;setTimeout(()=>{if(dlgDone===close)f?.focus()},30)})}
 function ask(msg,fn,yes,no){dlg({title:T("Confirmar"),body:msg,buttons:[{label:T("Cancelar"),value:false},{label:yes||T("Confirmar"),value:true,cls:"primary"}]}).then(v=>{if(v)fn&&fn();else no&&no()})}
 let tt=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#lightbox").hidden=true;$("#drawer").hidden=true;if(dlgDone)dlgDone(null)}});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Tab"&&dlgDone&&$("#lock").hidden){
+  const controls=[...$("#dlg").querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')];
+  const first=controls[0],last=controls.at(-1);
+  if(first&&(!$("#dlg").contains(document.activeElement)||(e.shiftKey?document.activeElement===first:document.activeElement===last))){
+   e.preventDefault();(e.shiftKey?last:first).focus()
+  }
+ }
+ if(e.key==="Escape"){$("#lightbox").hidden=true;$("#drawer").hidden=true;if(dlgDone)dlgDone(null)}});
 
 /* ---------- boot ---------- */
 applyStatic();
