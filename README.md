@@ -44,7 +44,7 @@ Os laudos ficam salvos apenas no navegador do aparelho em que foram digitados (I
 
 - **Backup sempre criptografado**: a exportação exige senha (AES-256-GCM, chave PBKDF2-SHA256); não há mais exportação sem senha. Sem a senha não há como recuperar o conteúdo. Backups antigos sem senha ainda podem ser restaurados. Ao restaurar, laudos mais recentes já existentes no aparelho são mantidos.
 - **Bloqueio por PIN e inatividade** (Configurações): impede o acesso casual ao app. Não criptografa os dados do navegador; use também o bloqueio de tela do aparelho.
-- **CSV anonimizado**: colunas e valores fixos em português, qualquer que seja o idioma da interface (com a coluna `idioma_laudo`). Exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
+- **CSV anonimizado**: colunas e valores fixos em português, qualquer que seja o idioma da interface (com a coluna `idioma_laudo`). Exporta indicadores (modalidade, número total de tumores, regiões acometidas, cicatrizes de RTU, maior dimensão tumoral, suspeita de CIS, checklist de RTU, pendências, versão do app etc.; uso do botão "Preencher achados normais": modo, número de usos, campos preenchidos por ele e quantos foram alterados depois) sem nome, prontuário, data de nascimento, local ou médico, para auditoria de qualidade e pesquisa.
 - O navegador não deve ser o único repositório: o laudo finalizado deve ser incorporado ao prontuário institucional.
 
 ## Sobre o CystoReport
