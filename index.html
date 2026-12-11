@@ -583,7 +583,7 @@ function blank(mode){mode=mode||"diag";const p=prefs.get();const d={data:today()
  if(mode==="vig"){d.hist_tu="Sim";d.indicacao=["Seguimento de tumor vesical"]}
  d.rtu=mode==="rtu"?"Sim":"Não";
  return{id:uid(),created:Date.now(),updated:Date.now(),mode,status:"rascunho",d,lesions:[],noLesions:false,photos:[],frascos:[],rtuAuto:{},photoLayout:settings().layout||2}}
-const APP_VERSION="1.11.1";
+const APP_VERSION="1.12.0";
 const COPYRIGHT="CystoReport — Copyright © 2026 Daniel Kanda Abe";
 /* contato exibido em "Sobre": Issues do GitHub; CONTACT_EMAIL aparece só se preenchido */
 const CONTACT_URL="https://github.com/abedaniel1977/laudo-cistoscopia/issues",CONTACT_EMAIL="uroinfecto@hotmail.com";
@@ -1166,6 +1166,9 @@ $("#btnNormal").addEventListener("click",()=>{
  const targets=ALLF.filter(f=>f.normal&&!f.nofill&&vis(f));
  const conflicts=targets.filter(f=>{const v=R.d[f.id];return filled(v)&&JSON.stringify(v)!==JSON.stringify(f.normal)});
  const apply=(onlyEmpty)=>{targets.forEach(f=>{if(onlyEmpty&&filled(R.d[f.id]))return;R.d[f.id]=Array.isArray(f.normal)?[...f.normal]:f.normal});
+  const usedIds=targets.filter(f=>!(onlyEmpty&&filled(R.d[f.id]))).map(f=>f.id);
+  /* research audit trail: which fields the "normal findings" button filled, so analyses can separate them */
+  const prevNF=R.normalFill||{};R.normalFill={mode:onlyEmpty?"vazios":"todos",at:Date.now(),uses:(prevNF.uses||0)+1,ids:[...new Set([...(prevNF.ids||[]),...usedIds])]};
   if(!onlyEmpty){R.lesions=[];R.noLesions=true;pruneLinks(R)}else if(!R.lesions.length)R.noLesions=true;
   if(!filled(R.d.conclusao)){R.d.conclusao=autoConclusion();recordConclusionSignature()}
   changed(true);toast(T(onlyEmpty?"Campos vazios preenchidos como normais. Achados já registrados foram mantidos.":"Achados normais preenchidos. Ajuste o que for diferente."))};
@@ -1535,7 +1538,8 @@ function validateBackup(records){
      !collection(r.lesions,L=>object(L)&&["local","aspecto","base","meato_rel","proc","obs"].every(k=>optional(L[k],text))&&
        ["numero","tamanho"].every(k=>optional(L[k],scalar)))||
      !collection(r.photos,p=>object(p)&&image(p.src)&&optional(p.legenda,text)&&optional(p.lesao,scalar))||
-     !collection(r.frascos,f=>object(f)&&optional(f.desc,text)))throw new Error("Invalid report");
+     !collection(r.frascos,f=>object(f)&&optional(f.desc,text))||
+     !optional(r.normalFill,v=>object(v)&&optional(v.mode,text)&&optional(v.at,scalar)&&optional(v.uses,scalar)&&collection(v.ids,text)))throw new Error("Invalid report");
   for(const f of ALLF){
    if(!optional(r.d[f.id],v=>f.type==="chips"?Array.isArray(v)&&v.every(text):f.type==="number"?scalar(v):text(v)))throw new Error("Invalid field");
   }
@@ -1574,10 +1578,10 @@ $("#inBackup").addEventListener("change",async e=>{const f=e.target.files[0];e.t
    Column names and values are the internal Portuguese codes whatever the interface language, so exports stay comparable. */
 $("#btnCsv").addEventListener("click",async()=>{await flush();const all=(await store.all()).map(normalize);if(!all.length){toast(T("Não há laudos para exportar."));return}
  const it=rtuItems();
- const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_tumores","n_regioes_acometidas","n_cicatrizes_rtu","cicatrizes_achado","maior_dimensao_tumoral_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao","versao_app","versao_exportacao","idioma_laudo"];
+ const cols=["modalidade","status","ano_mes_exame","idade","sexo","indicacao","antecedente_tumor","situacao","risco_eau","meses_desde_ultima_rtu","bcg","comparacao_anterior","inspecao","n_tumores","n_regioes_acometidas","n_cicatrizes_rtu","cicatrizes_achado","maior_dimensao_tumoral_cm","suspeita_cis",...it.map(f=>f.id),"checklist_rtu_preenchido","tecnica","intencao","bimanual","ap_muscular_propria","intercorrencia","instilacao_imediata","n_frascos","pendencias_revisao","preench_normal","preench_normal_usos","n_campos_preench_normal","n_campos_alterados_depois","versao_app","versao_exportacao","idioma_laudo"];
  const rows=all.map(r=>{const sv=R;R=r;try{const d=r.d;const scar=x=>x.aspecto==="Cicatriz de RTU prévia";const L=r.lesions.filter(x=>!scar(x));const S=r.lesions.filter(scar);const cnt=a=>a.reduce((s,x)=>s+lesN(x),0);const mx=Math.max(0,...L.map(lesT).filter(x=>x>0));const cisL=r.lesions.some(x=>/CIS/.test(x.aspecto||""));const pend=reviewItems().filter(x=>!x[0]).length;
   const row={modalidade:MODES[r.mode].short,status:r.status,ano_mes_exame:(d.data||"").slice(0,7),idade:d.idade||"",sexo:d.sexo||"",indicacao:(d.indicacao||[]).join(" | "),antecedente_tumor:d.hist_tu||"",situacao:d.hist_tipo||"",risco_eau:d.risco||"",meses_desde_ultima_rtu:d.ult_rtu?(monthsBetween(d.ult_rtu,d.data)??""):"",bcg:hasBCG(d)?(d.bcg_status||"sim"):"",comparacao_anterior:d.comp_res||"",inspecao:d.inspecao?(d.inspecao==="Incompleta"?"incompleta":"completa"):"",n_tumores:r.lesions.length||r.noLesions?cnt(L):"",n_regioes_acometidas:r.lesions.length||r.noLesions?new Set(L.map(x=>x.local).filter(Boolean)).size:"",n_cicatrizes_rtu:r.lesions.length||r.noLesions?cnt(S):"",cicatrizes_achado:d.cicatriz||"",maior_dimensao_tumoral_cm:mx?String(mx).replace(".",","):"",suspeita_cis:(d.cis_susp==="Sim"||cisL)?"Sim":(d.cis_susp||""),
-   checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend,versao_app:r.appVersion||"anterior a 1.3",versao_exportacao:APP_VERSION,idioma_laudo:r.lang||"pt"};
+   checklist_rtu_preenchido:r.mode==="rtu"?it.filter(f=>filled(d[f.id])).length+"/"+it.length:"",tecnica:(d.t_tec||[]).join(" | ")+(d.t_bloc_fonte?" ("+d.t_bloc_fonte+")":""),intencao:d.t_int||"",bimanual:d.t_bim_res||d.t_bim||"",ap_muscular_propria:d.ap_mp||"",intercorrencia:d.t_intra||d.intercorr||"",instilacao_imediata:d.t_inst||"",n_frascos:(r.frascos||[]).filter(F=>F.desc).length,pendencias_revisao:pend,preench_normal:r.normalFill?.mode||"nao",preench_normal_usos:r.normalFill?.uses||0,n_campos_preench_normal:(r.normalFill?.ids||[]).length,n_campos_alterados_depois:(r.normalFill?.ids||[]).filter(id=>{const f=ALLF.find(x=>x.id===id);return f&&JSON.stringify(d[id])!==JSON.stringify(f.normal)}).length,versao_app:r.appVersion||"anterior a 1.3",versao_exportacao:APP_VERSION,idioma_laudo:r.lang||"pt"};
   it.forEach(f=>{row[f.id]=r.mode==="rtu"?(Array.isArray(d[f.id])?d[f.id].join(" | "):d[f.id]||""):""});return row}finally{R=sv}});
  const q=v=>{
   const raw=String(v??"");
