@@ -1,6 +1,6 @@
 // Cache do app para funcionar sem internet. Aumente a versão a cada atualização.
 const PREFIX = "laudo-cistoscopia-v";
-const CACHE = PREFIX + "23";
+const CACHE = PREFIX + "24";
 const FILES = ["./", "index.html", "i18n.js", "jspdf.umd.min.js", "manifest.webmanifest", "icons/icon.svg", "icons/favicon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 const ASSETS = new Set(FILES.map(file => new URL(file, self.registration.scope).href));
 
